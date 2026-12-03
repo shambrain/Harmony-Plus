@@ -128,6 +128,7 @@ Verified with the live Steam client and Millennium:
 | Window controls kept Steam grey | Medium | The theme targeted `.TitleBarControls .Button`; Steam actually tags these `.windowControlButton` / `title-area-icon`, so no rule matched | Added explicit control rules: theme ink, blue hover, red close hover, focus ring |
 | Selected nav had square corners | Low | The selected pill rule set a gradient but no radius, contradicting the Fluent rounding used everywhere else | Added `border-radius: var(--hx-radius-pill)` |
 | Play button was Steam green inside a blue theme | Medium - the most discordant control | `themes/reference-blue.css` deliberately kept `#269d69`-`#167a50` | Replaced with the documented Fluent primary: accent gradient, white label. Play is a primary action, not a semantic state |
+| Settings window was fully Steam-palette | High - a whole window | `Steam Settings` is its own CEF surface; Steam paints `#2a2d34` page list, `#171d25` content and a grey wash over the theme | Page list, title, active item and title bar now use the theme tokens; content cleared to the Fluent glass. The `ParentalButton` cards keep Steam's internals because a panel-root repaint renders their labels dim (measured) |
 
 ### Not verified
 

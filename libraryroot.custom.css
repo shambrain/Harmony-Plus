@@ -1778,3 +1778,54 @@ body.DesktopUI .DownloadsPage .RemoveFromQueue:hover {
   background: rgba(255, 255, 255, 0.1) !important;
   border-color: var(--hx-blue-line) !important;
 }
+
+/* ============================================================================
+   SETTINGS WINDOW
+   ----------------------------------------------------------------------------
+   `Steam Settings` is its own CEF surface (body.DesktopUI). Steam paints an
+   opaque page list (#2a2d34), an opaque content pane (#171d25) and a grey
+   radial wash over the theme field, so the window read as unthemed. These
+   rules put it on the same Fluent glass as the rest of the client.
+   ============================================================================ */
+
+body.DesktopUI .PagedSettingsDialog_PageListColumn {
+  background: var(--hx-glass-strong) !important;
+  border-right: 1px solid var(--hx-line) !important;
+}
+
+body.DesktopUI .PagedSettingsDialog_Title {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .PagedSettingsDialog_PageListItem {
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-sm) !important;
+}
+
+body.DesktopUI .PagedSettingsDialog_PageListItem:hover {
+  background: var(--hx-blue-soft) !important;
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .PagedSettingsDialog_PageListItem.Active {
+  background: var(--hx-blue-soft) !important;
+  color: var(--hx-text) !important;
+  box-shadow: inset 0 0 0 1px var(--hx-blue-line) !important;
+}
+
+body.DesktopUI .SettingsTitleBar {
+  color: var(--hx-text-soft) !important;
+  border-bottom: 1px solid var(--hx-line) !important;
+}
+
+body.DesktopUI .PagedSettingsDialog .DialogContent,
+body.DesktopUI .PagedSettingsDialog .DialogContentTransition,
+body.DesktopUI .PagedSettingsDialog .DialogContentTransition > div {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Settings content cards are Steam's own `ParentalButton` component. Its
+   label/icon layers do not survive a panel-root repaint (measured: they render
+   dim), so the cards keep Steam's internals. The page list, active item, title
+   and title bar carry the theme identity instead. */
