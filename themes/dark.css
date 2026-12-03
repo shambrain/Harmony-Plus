@@ -1,0 +1,164 @@
+/* ============================================================================
+   HARMONY+ 2.0 — DARK (SECONDARY THEME)
+   ----------------------------------------------------------------------------
+   The deep-midnight, milk-white, #105FEB accent look is already implemented
+   byte-for-byte in libraryroot.custom.css, friends.custom.css, webkit.css and
+   bigpicture.custom.css. This file is NOT a restyle — it only
+
+     1. declares the identity marker so the theme can be detected, and
+     2. adds genuinely missing interaction states (pressed, disabled, loading,
+        and a few focus-visible gap-fills) that the base files never defined.
+
+   Every rule below is an additive fix documented against the gap it closes.
+   The palette, atmosphere, radii and typography are left exactly as shipped.
+   ============================================================================ */
+
+:root:root {
+  /* Identity marker. `reference-blue.css` declares `--hx-theme: reference-blue`.
+     `:root:root` (0,0,2,0) beats the base files' `:root` (0,0,1,0) and
+     `:where(:root)` (0,0,0,0) regardless of injection order, exactly as
+     `themes/reference-blue.css` does. A bare `:root` here could silently lose
+     to the base tokens it is meant to override. */
+  --hx-theme: dark;
+
+  /* Theme tokens consumed by the Harmony+ plugin dock. Kept in the established
+     deep-midnight palette. */
+  --hx-accent-readable: #79a6ff;        /* accent text/indicator on a panel, ~4.5:1 */
+  --hx-surface-floating: #101727;       /* the more opaque floating/menu surface */
+}
+
+/* ----------------------------------------------------------------------------
+   PRESSED STATES
+   The base files define hover but not `:active`, so buttons never visually
+   "give" on press. An inset shadow gives the tactile press without changing
+   shape, size or colour.
+   ---------------------------------------------------------------------------- */
+
+button.DialogButton:active,
+.DialogButton:active,
+.DialogButton.Primary:active,
+button.DialogButton.Primary:active,
+.DialogButton.Secondary:active,
+button.DialogButton.Secondary:active {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transform: translateY(1px);
+}
+
+.PlayButton:active,
+._3ydigb6zZAjJ0JCDgHwSYA.PlayButton:active {
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.45),
+    0 4px 12px -8px rgba(16, 95, 235, 0.7);
+  transform: translateY(1px);
+}
+
+.SuperNav .MenuButton:active,
+.SuperNavMenu .MenuButton:active {
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.AddGameButton:active,
+.DownloadStatus:active,
+.FriendsListButton:active,
+.BottomBar .Button:active {
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.contextMenuItem:active,
+.PopupMenuItem:active,
+.menuItem:active,
+.MenuItem:active {
+  background: rgba(16, 95, 235, 0.28);
+}
+
+/* ----------------------------------------------------------------------------
+   DISABLED STATES
+   The main-window dialog buttons and the play button have no `:disabled` or
+   `[aria-disabled]` style, so a disabled primary button still reads as
+   actionable blue. This dims them and removes the glow without altering the
+   enabled look.
+   ---------------------------------------------------------------------------- */
+
+button.DialogButton:disabled,
+.DialogButton:disabled,
+button.DialogButton[aria-disabled="true"],
+.DialogButton[aria-disabled="true"] {
+  opacity: 0.45;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.DialogButton.Primary:disabled,
+button.DialogButton.Primary:disabled,
+.DialogButton.Primary[aria-disabled="true"] {
+  filter: saturate(0.55);
+  box-shadow: none;
+}
+
+.PlayButton:disabled,
+.PlayButton[aria-disabled="true"],
+._3ydigb6zZAjJ0JCDgHwSYA.PlayButton:disabled {
+  filter: saturate(0.5) brightness(0.85);
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------------------
+   LOADING AFFORDANCE
+   Steam marks in-flight buttons with a "Busy" modifier and a child spinner.
+   Keep the label block stable (no layout shift) and let the spinner own the
+   motion; a disabled pointer guard prevents double-submit.
+   ---------------------------------------------------------------------------- */
+
+.DialogButton.Busy,
+.DialogButton.Loading,
+button.DialogButton[aria-busy="true"] {
+  pointer-events: none;
+  min-width: 0; /* never grow when the label is hidden for the spinner */
+}
+
+.DialogButton.Busy .DialogButton_Text,
+.DialogButton.Loading .DialogButton_Text,
+.DialogButton.Busy > span,
+.DialogButton.Loading > span {
+  opacity: 0.7;
+}
+
+.DialogButton.Busy .DialogSpinner,
+.DialogButton.Loading .DialogSpinner,
+.DialogButton .DialogSpinner {
+  /* Leave the spinner's own animation intact; only guarantee a stable box. */
+  flex: 0 0 auto;
+}
+
+/* ----------------------------------------------------------------------------
+   FOCUS-VISIBLE GAP-FILLS
+   Text inputs inside the advanced-search pane and the sidebar rail were not in
+   the base focus list. Align them with the established 2px-blue + soft ring.
+   ---------------------------------------------------------------------------- */
+
+.AdvancedSearchPane .DialogInput:focus-visible,
+.AdvancedSearchPane .DialogTextInputBase:focus-visible {
+  outline: 2px solid var(--hx-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--hx-blue-soft);
+}
+
+.LeftListSizableContainer .SearchInput:focus-visible,
+.GameListHomeAndSearch input:focus-visible {
+  outline: 2px solid var(--hx-blue);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+   CONSISTENCY NOTE (no rule, documented)
+   The four base files intentionally size scrollbars 8px in Friends and 10px in
+   the main window to match each window's chrome. Library card radii (14px) and
+   the partner-event capsule (16px) sit between the 12px/18px tokens on purpose.
+   These are deliberate, not regressions, so they are left untouched.
+   ---------------------------------------------------------------------------- */

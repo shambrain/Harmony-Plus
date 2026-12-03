@@ -1,8 +1,8 @@
 {
   "name": "Harmony+",
   "author": "shambrain",
-  "description": "A calm, premium Fluent-inspired Steam theme: deep midnight surfaces, milk-white type, rounded glass panels and the exact Harmony blue #105FEB. Built for long sessions, not screenshots.",
-  "version": "1.0.0",
+  "description": "A calm, premium Fluent-inspired Steam theme with two finishes: an airy, translucent Reference Blue built on the exact Harmony blue #105FEB (default), and a deep-midnight Dark option. Milk-white type, rounded glass panels, hairline rules and generous negative space. Built for long sessions, not screenshots.",
+  "version": "2.0.1",
   "header_image": "https://raw.githubusercontent.com/shambrain/Harmony-Plus/main/assets/previews/library-cozy.png",
   "splash_image": "https://raw.githubusercontent.com/shambrain/Harmony-Plus/main/assets/previews/game-details.png",
   "tags": [
@@ -11,7 +11,10 @@
     "Cozy",
     "Premium",
     "Dark",
+    "Light",
     "Rounded",
+    "Glass",
+    "Dual Theme",
     "Accessible"
   ],
   "github": {
@@ -85,6 +88,19 @@
     }
   ],
   "Conditions": {
+    "Theme": {
+      "description": "Reference Blue is the airy, translucent default built on #105FEB. Dark is the finished deep-midnight option.",
+      "default": "Reference Blue",
+      "tab": "Theme",
+      "values": {
+        "Reference Blue": {
+          "TargetCss": { "affects": [".*"], "src": "themes/reference-blue.css" }
+        },
+        "Dark": {
+          "TargetCss": { "affects": [".*"], "src": "themes/dark.css" }
+        }
+      }
+    },
     "Layout Density": {
       "description": "Adjusts stage padding, panel spacing and the library rail. Every value changes the rendered layout.",
       "default": "Cozy",

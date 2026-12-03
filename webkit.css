@@ -5,6 +5,45 @@
    native controls keep their hierarchy. No layout is removed or hidden.
    ============================================================================ */
 
+/* Store and Community run in their own browser views and never load
+   libraryroot.custom.css. The palette is therefore declared here as well. */
+
+:root {
+  --hx-blue: #105feb;
+  --hx-blue-hi: #3d7cff;
+  --hx-blue-lo: #0a46b8;
+  --hx-blue-soft: rgba(16, 95, 235, 0.16);
+  --hx-blue-line: rgba(16, 95, 235, 0.45);
+  --hx-blue-wash: rgba(16, 95, 235, 0.12);
+  --hx-void: #05080f;
+  --hx-bg: #070c17;
+  --hx-bg-2: #0a1222;
+  --hx-ink: #0d1729;
+  --hx-surface: rgba(18, 28, 48, 0.74);
+  --hx-surface-solid: #111c30;
+  --hx-field: rgba(8, 14, 27, 0.82);
+  --hx-line: rgba(255, 255, 255, 0.085);
+  --hx-line-strong: rgba(255, 255, 255, 0.17);
+  --hx-sheen: rgba(255, 255, 255, 0.06);
+  --hx-text: #f7f9ff;
+  --hx-text-soft: #d2dcf2;
+  --hx-text-muted: #9aa9c6;
+  --hx-text-dim: #7e8dab;
+  --hx-link: #79a6ff;
+  --hx-radius: 18px;
+  --hx-radius-sm: 12px;
+  --hx-radius-xs: 9px;
+  --hx-radius-lg: 24px;
+  --hx-radius-pill: 999px;
+  --hx-font: "Harmony Montserrat", "Montserrat", "Motiva Sans", "Segoe UI", sans-serif;
+  --hx-font-display: "Harmony Montserrat", "Montserrat", "Motiva Sans", sans-serif;
+  --hx-display-weight: 800;
+  --hx-display-spacing: 0.1em;
+  --hx-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --hx-fast: 140ms;
+  --hx-mid: 220ms;
+}
+
 html body,
 html body.responsive_page {
   background:
@@ -197,4 +236,371 @@ html body ::-webkit-scrollbar-thumb:hover {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;
   }
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — STORE, COMMUNITY AND SUPPORT SURFACES
+   These pages load their own stylesheets after the theme, so the selectors are
+   deliberately prefixed with `html body` and limited to surfaces and type.
+   ============================================================================ */
+
+html body {
+  --hx-webkit-line: rgba(255, 255, 255, 0.085);
+  --hx-webkit-panel: rgba(17, 27, 47, 0.72);
+  --hx-webkit-field: rgba(8, 14, 27, 0.82);
+  --hx-webkit-text: #f7f9ff;
+  --hx-webkit-soft: #d2dcf2;
+  --hx-webkit-muted: #9aa9c6;
+  scrollbar-color: #2a3a5c #070c17;
+}
+
+html body .page_content,
+html body .responsive_page_content,
+html body .responsive_page_template_content,
+html body .home_page_content,
+html body .main_content_ctn,
+html body .game_page_background,
+html body .game_page_background_image,
+html body .apphub_HomeHeaderContent,
+html body .apphub_content,
+html body .profile_page,
+html body .profile_content,
+html body .profile_header,
+html body .profile_header_content,
+html body .profile_customization,
+html body .profile_summary,
+html body .profile_rightcol,
+html body .profile_leftcol,
+html body .profile_item_links,
+html body .workshopBrowseItems,
+html body .groupHome,
+html body .group_content,
+html body .cart_area,
+html body .checkout_content {
+  background-color: transparent !important;
+}
+
+/* Store shelf headers. */
+html body .home_page_content .home_page_section_title,
+html body .home_page_body_ctn .section_title,
+html body .cluster_header,
+html body .home_cluster_ctn .cluster_header,
+html body .home_title,
+html body .main_content_ctn h2,
+html body .game_area_description h2,
+html body .game_area_purchase_game h2,
+html body .apphub_AppName {
+  color: var(--hx-webkit-text) !important;
+  font-family: var(--hx-font-display, "Harmony Montserrat", "Montserrat", "Motiva Sans", sans-serif) !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+html body .home_page_content .home_page_section_title,
+html body .cluster_header,
+html body .home_cluster_ctn .cluster_header,
+html body .home_title {
+  color: var(--hx-blue-hi, #3d7cff) !important;
+}
+
+html body .home_title_ctn,
+html body .section_title_ctn {
+  border-top: 1px solid rgba(16, 95, 235, 0.4) !important;
+}
+
+/* Purchase plates and long-form game copy: no grey-on-grey. */
+html body .game_area_purchase_game,
+html body .game_area_purchase_game_wrapper,
+html body .game_area_purchase_platform,
+html body .game_purchase_area_friends_widget,
+html body .game_area_sys_req,
+html body .game_area_metascore,
+html body .game_area_highlight,
+html body .game_area_dlc_row,
+html body .game_area_description,
+html body .game_area_details_specs,
+html body .game_page_autocollapse_ctn,
+html body .apphub_Card,
+html body .apphub_CardContentMain,
+html body .workshopItem,
+html body .commentthread_comment,
+html body .commentthread_comment_container,
+html body .groupHomeHeader,
+html body .group_tab_content,
+html body .cart_item,
+html body .cart_table,
+html body .checkout_tab,
+html body .checkout_content_box {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+  color: var(--hx-webkit-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html body .game_area_purchase_game:hover,
+html body .apphub_Card:hover,
+html body .workshopItem:hover,
+html body .commentthread_comment:hover {
+  border-color: rgba(16, 95, 235, 0.42) !important;
+}
+
+html body .game_area_purchase_game h1,
+html body .game_area_purchase_game h2,
+html body .game_area_purchase_game h3,
+html body .game_area_description h1,
+html body .game_area_description h2,
+html body .game_area_description h3,
+html body .game_area_description p,
+html body .game_area_description li,
+html body .game_area_sys_req li,
+html body .game_area_sys_req strong,
+html body .apphub_CardContentTitle,
+html body .apphub_CardTextContent,
+html body .workshopItemTitle,
+html body .workshopItemShortDesc,
+html body .commentthread_comment_text,
+html body .commentthread_comment_author,
+html body .cart_item_desc,
+html body .cart_item_price {
+  color: var(--hx-webkit-soft) !important;
+}
+
+html body .game_area_description h1,
+html body .game_area_description h2,
+html body .game_area_description h3,
+html body .apphub_CardContentTitle,
+html body .workshopItemTitle,
+html body .commentthread_comment_author a,
+html body .cart_item_name {
+  color: var(--hx-webkit-text) !important;
+}
+
+html body .game_area_description a,
+html body .apphub_CardTextContent a,
+html body .commentthread_comment_text a,
+html body .workshopItemShortDesc a {
+  color: #79a6ff !important;
+}
+
+/* Price / discount blocks keep their semantic red and green, only the plate
+   and typography change. */
+html body .game_area_purchase_game .game_purchase_price,
+html body .game_area_purchase_game .discount_final_price,
+html body .game_area_purchase_game .game_purchase_action,
+html body .game_area_purchase_game .game_purchase_action_bg,
+html body .cart_item_price .price {
+  color: var(--hx-webkit-text) !important;
+}
+
+html body .game_purchase_action_bg,
+html body .game_purchase_action {
+  background-color: transparent !important;
+  border: 0 !important;
+}
+
+/* Buttons: one primary language, one quiet secondary language. */
+html body .btn_green_steamui,
+html body .btn_add_to_cart_steamui,
+html body .btn_blue_steamui,
+html body .btnv6_blue_hoverfade.btn_medium,
+html body .btnv6_blue_hoverfade.btn_small,
+html body .checkout_button,
+html body .cart_checkout_button {
+  background: linear-gradient(180deg, #3d7cff, #105feb) !important;
+  border: 1px solid #105feb !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 24px -12px rgba(16, 95, 235, 0.9) !important;
+}
+
+html body .btn_green_steamui:hover,
+html body .btn_add_to_cart_steamui:hover,
+html body .btn_blue_steamui:hover,
+html body .btnv6_blue_hoverfade:hover {
+  filter: brightness(1.08);
+}
+
+html body .btn_grey_white_innerfade,
+html body .btnv6_white_transparent,
+html body .btn_medium,
+html body .btn_grey_black,
+html body .btn_grey_steamui {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 10px !important;
+  color: var(--hx-webkit-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html body .btn_grey_white_innerfade:hover,
+html body .btnv6_white_transparent:hover,
+html body .btn_medium:hover,
+html body .btn_grey_black:hover {
+  background: rgba(16, 95, 235, 0.18) !important;
+  border-color: rgba(16, 95, 235, 0.45) !important;
+}
+
+/* Search and filter controls. */
+html body .store_search,
+html body .searchbar,
+html body .searchbar_suggest,
+html body .search_area,
+html body #store_search {
+  background: transparent !important;
+}
+
+html body .store_search input,
+html body .searchbar input,
+html body #store_search input,
+html body .search_area input {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 10px !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+html body .store_search input::placeholder,
+html body .searchbar input::placeholder {
+  color: var(--hx-webkit-muted) !important;
+  opacity: 1;
+}
+
+/* Community profile and activity surfaces. */
+html body .profile_header {
+  border-bottom: 1px solid var(--hx-webkit-line) !important;
+}
+
+html body .profile_summary,
+html body .profile_customization,
+html body .profile_item_links,
+html body .profile_rightcol .profile_box,
+html body .profile_leftcol .profile_box,
+html body .commentthread_comment_container,
+html body .commentthread_textarea,
+html body .groupHomeHeader {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+}
+
+html body .profile_summary .persona_name,
+html body .profile_summary .actual_persona_name,
+html body .profile_item_links a,
+html body .commentthread_comment_author a,
+html body .groupHomeHeader .groupTitle {
+  color: var(--hx-webkit-text) !important;
+}
+
+html body .profile_summary .header_content,
+html body .profile_summary .profile_summary_text,
+html body .commentthread_comment_text,
+html body .commentthread_comment_date {
+  color: var(--hx-webkit-soft) !important;
+}
+
+html body .commentthread_comment_date,
+html body .commentthread_comment_actions {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html body .commentthread_textarea textarea,
+html body .commentthread_comment_textarea {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 10px !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Community navigation and tabs. */
+html body .apphub_sectionTabs,
+html body .profile_item_links,
+html body .game_page_links,
+html body .game_area_nav,
+html body .tab_area {
+  border-color: var(--hx-webkit-line) !important;
+  background: transparent !important;
+}
+
+html body .apphub_sectionTabs a,
+html body .game_page_links a,
+html body .tab_area a {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html body .apphub_sectionTabs a:hover,
+html body .game_page_links a:hover,
+html body .tab_area a:hover,
+html body .apphub_sectionTabs a.active,
+html body .game_page_links a.active {
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Tables and spec rows. */
+html body .game_area_sys_req table,
+html body .game_area_sys_req td,
+html body .game_area_sys_req th,
+html body .game_area_details_specs td,
+html body .game_area_details_specs th,
+html body .cart_table td,
+html body .cart_table th {
+  border-color: var(--hx-webkit-line) !important;
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Footer and legal copy. */
+html body .responsive_page_menu_ctn,
+html body .footer,
+html body .footer_content,
+html body .legal,
+html body .smallprint,
+html body .copyright,
+html body .footer_content .copyright,
+html body .tooltip.copyright {
+  background: transparent !important;
+  color: var(--hx-webkit-muted) !important;
+}
+
+html body .footer a,
+html body .legal a {
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   STORE HEADER CONTROLS
+   The 2026 store header uses hashed CSS-module classes, so these are targeted
+   through stable attributes instead. Stock `#1a9fff` + white was 2.8:1.
+   ---------------------------------------------------------------------------- */
+
+html body form[role="search"] button,
+html body .searchbar button,
+html body #store_search button,
+html body .search_area button {
+  background: linear-gradient(180deg, #3d7cff, #105feb) !important;
+  border: 1px solid #105feb !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+}
+
+html body form[role="search"] input,
+html body .searchbar input,
+html body #store_search input {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+html body a[href*="/cart/"],
+html body a[href*="/cart?"] {
+  background: linear-gradient(180deg, #3d7cff, #105feb) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+}
+
+html body a[href*="/wishlist/"],
+html body a[href*="/wishlist?"] {
+  color: var(--hx-webkit-text) !important;
 }

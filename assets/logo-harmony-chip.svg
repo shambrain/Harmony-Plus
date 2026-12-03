@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="harmonyChipTitle">
+  <title id="harmonyChipTitle">Harmony+ chrome mark (light chip)</title>
+  <defs>
+    <linearGradient id="hcBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d7cff"/>
+      <stop offset="0.55" stop-color="#105feb"/>
+      <stop offset="1" stop-color="#0a46b8"/>
+    </linearGradient>
+    <linearGradient id="hcChip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8f0ff"/>
+    </linearGradient>
+  </defs>
+  <!-- Light chip so the mark separates from the saturated blue title bar. -->
+  <rect x="2" y="2" width="60" height="60" rx="19" fill="url(#hcChip)"/>
+  <rect x="2" y="2" width="60" height="60" rx="19" fill="none" stroke="#105feb" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M19 43V27c0-5 3.6-9 9-9s9 4 9 9v16" fill="none" stroke="url(#hcBlue)" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M37 43V31" fill="none" stroke="url(#hcBlue)" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="47" cy="19" r="3.2" fill="#3d7cff"/>
+</svg>

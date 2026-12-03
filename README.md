@@ -16,7 +16,8 @@
 | Static validation (JSON/CSS/SVG/TTF/assets) | Passed |
 | Steam + Millennium runtime — library, game details, Friends/Chat, Settings, store shell | Runtime tested |
 | All five option groups loaded by Millennium | Runtime tested |
-| Big Picture | Not yet verified |
+| Big Picture | Runtime tested (2026-12-03) - the sheet was rewritten against the live class set; `.gamepadui_*` no longer exists in Steam and the old rules matched nothing |
+| Quick Access, Big Picture main menu, toast popups | Not themeable on this host - they are Chromium `browserviewpopup` targets that receive no Millennium CSS (measured) |
 | Full chat interaction matrix, DPI/multi-monitor, keyboard-only pass | Not yet verified |
 | Community pages, store checkout | Not yet verified |
 

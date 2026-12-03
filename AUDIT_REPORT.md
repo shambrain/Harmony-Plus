@@ -109,15 +109,35 @@ Verified with the live Steam client and Millennium:
 6. **Friends/Chat:** detached chat window inspected; composer, titlebar, tabs, invite button and message list rendered; native controls remained present.
 7. **Settings:** Steam Settings window inspected with the theme loaded; buttons, rounded cards, frame and typography rendered.
 8. **Store:** store page background, font and section heading rules applied; `FEATURED & RECOMMENDED` rendered in Montserrat uppercase blue.
+9. **Big Picture (2026-12-03):** the sheet was rewritten against the live class set and verified. Measured in the live Big Picture target: `.BasicUI` `rgb(10, 69, 184)` with the blue radial field, `.BasicHome` `background-image: none` (Steam's opaque near-black radial removed), `.BackgroundGlass` `rgba(6, 10, 24, 0.42)`, `.GreyBackground` `rgba(16, 27, 46, 0.92)`, `.BasicFooter` `rgba(6, 10, 24, 0.88)`, `.SearchBox` `rgba(8, 58, 128, 0.85)`. Screenshots: `harmonyplus-bpm-before.png` (Steam native black) and `harmonyplus-bpm-after.png` (themed).
+
+### Defect found and fixed during the 2026-12-03 Big Picture pass
+
+| Finding | Severity | Evidence | Action |
+| --- | --- | --- | --- |
+| The whole Big Picture sheet targeted the removed `.gamepadui_*` class family | **Blocker for that surface** | Measured in the live Big Picture target: **all 25** legacy selectors (`.gamepadui_BasicUI`, `.gamepadui_BasicHome`, `.gamepadui_Panel`, `.gamepadui_Focusable`, `.gamepadui_Button`, `.gamepadui_Footer`, `.gamepadui_Notification`, `.gamepadui_Toast`, `.gamepadui_ProgressBar`, `.gamepadui_Modal`, `.gamepadui_Dialog`, `.gamepadui_Card`, `.gamepadui_Content`, `.gamepadui_Title`, `.gamepadui_SectionHeader`, `.gamepadui_Label`, `.gamepadui_LabelSecondary`, `.gamepadui_BodyText`, `.gamepadui_Description`, `.gamepadui_ButtonPrimary`, `.gamepadui_BasicHome_Background`, `.gamepadui_Footer_Content`, `.gamepadui_ProgressBar_Fill`, `.gamepadui_ProgressBarFill`) matched **0 elements**, while `BasicUI` = 1, `BasicHome` = 1, `BackgroundGlass` = 2, `GreyBackground` = 67, `LibraryItemBox` = 20, `BasicGameCarouselItem` = 21, `Panel` = 207 | Sheet rewritten against the measured classes. Big Picture went from Steam-native black to the theme's blue identity |
+| `themes/dark.css` declared its tokens on a bare `:root` (0,0,1,0) | High | The sibling condition sheet `themes/reference-blue.css` uses `:root:root` (0,0,2,0) precisely so it wins over the base files; the validator flagged the mismatch | Changed to `:root:root` so the Dark condition cannot silently lose to the base tokens |
+| Quick Access, main menu and notification toasts cannot be themed at all | Host limitation, not fixable here | These are Chromium `browserviewpopup` targets. Measured stylesheet lists in all three contain only Steam's own `library.css`, `sp.css`, `gamerecording.css` (and `virtualkeyboard.css` for toasts) - **no Millennium sheet**, not even the `.*` base | Correct selectors for the verified classes are retained in the sheet for hosts that do inject there; the limitation is documented instead of claimed as themed |
+
+### Defect found and fixed during the 2026-12-03 main-surface pass
+
+| Finding | Severity | Evidence | Action |
+| --- | --- | --- | --- |
+| The chrome wordmark read as a floating white "n" | High - visible on every launch | The blue rounded-square mark was painted at 18px directly on the saturated `#105FEB` title bar, so its plate disappeared and only the white glyph remained | Added `assets/logo-harmony-chip.svg` (light chip, blue glyph) and rendered it at 22px with the wordmark in theme ink |
+| Menu bar looked unthemed grey | Medium | `.RootMenuBar` was dimmed with `opacity: 0.66`, which composited the white ink down to Steam grey | Replaced the opacity trick with explicit theme ink and a hover state |
+| Window controls kept Steam grey | Medium | The theme targeted `.TitleBarControls .Button`; Steam actually tags these `.windowControlButton` / `title-area-icon`, so no rule matched | Added explicit control rules: theme ink, blue hover, red close hover, focus ring |
+| Selected nav had square corners | Low | The selected pill rule set a gradient but no radius, contradicting the Fluent rounding used everywhere else | Added `border-radius: var(--hx-radius-pill)` |
+| Play button was Steam green inside a blue theme | Medium - the most discordant control | `themes/reference-blue.css` deliberately kept `#269d69`-`#167a50` | Replaced with the documented Fluent primary: accent gradient, white label. Play is a primary action, not a semantic state |
 
 ### Not verified
 
-- Big Picture.
+- Big Picture: the sheet now loads and themes the surface (verified separately), but Quick Access, the main menu and toast popups remain host-limited `browserviewpopup` targets.
 - Full chat interaction matrix (typing, attachments, emoji, reactions, unread/typing states).
 - Community profiles and store checkout.
 - 125%/150% DPI, multi-monitor, maximized/restored transitions.
 - Keyboard-only walkthrough and screen-reader output.
 - Windows 10.
+- Big Picture with a physical controller (entered with mouse/keyboard only).
 
 The `Settings` runtime screenshot contained private account details and was deliberately not published. Published previews are original design artwork, not client screenshots.
 
@@ -128,7 +148,7 @@ The `Settings` runtime screenshot contained private account details and was deli
 1. Steam DOM changes can invalidate hashed anchors; semantic classes are used where possible.
 2. Millennium Core 2.30.0 was used. Current 3.x should load the same schema but was not tested.
 3. Store CSS order required raised specificity; a future store rewrite may require updates.
-4. Big Picture is token-only and unverified.
+4. Big Picture now renders the theme (verified 2026-12-03), but only on the desktop client surface: Quick Access, the main menu and toast popups receive no Millennium CSS on this host, and the controller path was not exercised.
 5. Font rendering/weight at 125–150% scaling was not inspected.
 
 ---

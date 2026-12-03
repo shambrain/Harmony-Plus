@@ -1,7 +1,25 @@
 /* ============================================================================
    HARMONY+ — BIG PICTURE / GAMEPAD UI
-   Token remap only. Focus navigation, layout and controller behaviour stay
-   native; the theme contributes colour, typography and corner softness.
+   ----------------------------------------------------------------------------
+   Big Picture is a 10-foot interface: contrast and target size matter more
+   than subtlety. The theme contributes colour, typography and corner softness
+   and nothing else. Focus navigation, layout and controller behaviour stay
+   native.
+
+   SELECTOR NOTE (measured live, Millennium 3.6.3 + current Steam client):
+   this Steam build no longer uses the `.gamepadui_*` class family. Measured in
+   the live Big Picture target, all 25 legacy selectors (`.gamepadui_BasicUI`,
+   `.gamepadui_BasicHome`, `.gamepadui_Panel`, `.gamepadui_Focusable`, ...)
+   matched ZERO elements. The stable component classes that do exist are
+   `BasicUI`, `BasicHome`, `BackgroundGlass`, `DrawBackground`, `GreyBackground`,
+   `BasicFooter`, `LibraryItemBox`, `BasicGameCarouselItem`, `Panel`,
+   `Focusable` and `gpfocus`. The rules below target those measured classes.
+
+   The Quick Access / main-menu rules are kept because their selectors are
+   correct, but note that on Millennium 3.6.3 those views are Chromium
+   `browserviewpopup` targets that receive no Millennium CSS at all - measured
+   stylesheet lists contain only Steam's own files. They apply on hosts that do
+   inject there.
    ============================================================================ */
 
 :root {
@@ -39,6 +57,199 @@ body {
 .DialogButton.Primary {
   background: linear-gradient(180deg, #3d7cff, #105feb);
   color: #ffffff;
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — BIG PICTURE / QUICK ACCESS SURFACES
+   Gamepad focus outlines and hit areas are untouched. Only material, type and
+   ripple-relevant colours are remapped.
+   ============================================================================ */
+
+:root {
+  --hx-bp-void: #05080f;
+  --hx-bp-bg: #070c17;
+  --hx-bp-panel: #101b2e;
+  --hx-bp-panel-2: #16233b;
+  --hx-bp-line: rgba(255, 255, 255, 0.1);
+  --hx-bp-text: #f7f9ff;
+  --hx-bp-soft: #d2dcf2;
+  --hx-bp-muted: #9aa9c6;
+}
+
+/* --- Base water ------------------------------------------------------------
+   `.BasicUI` paints #000 and `.BasicHome` paints an opaque near-black radial
+   over it; two stacked `.BackgroundGlass` layers add rgba(0, 0, 0, 0.7) on
+   top. All three are replaced so the theme's deep-blue field, not Steam's
+   black, is the floor. */
+
+html:root .BasicUI {
+  background-color: var(--hx-bp-void) !important;
+  background-image:
+    radial-gradient(1100px 640px at 18% -14%, rgba(16, 95, 235, 0.30), transparent 66%),
+    radial-gradient(760px 480px at 92% 2%, rgba(61, 124, 255, 0.14), transparent 62%),
+    linear-gradient(180deg, var(--hx-bp-bg), var(--hx-bp-void)) !important;
+  color: var(--hx-bp-text) !important;
+}
+
+html:root :is(.BasicHome, .MainNavMenuMainSplit, .GamepadPage, .AppDetailsMain, .Content, .ContentWrapper) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html:root .BackgroundGlass,
+html:root .DrawBackground {
+  background-color: rgba(6, 10, 24, 0.42) !important;
+}
+
+/* Steam's own grey tile fallback, used while capsule art loads. */
+html:root .GreyBackground {
+  background-color: rgba(16, 27, 46, 0.92) !important;
+}
+
+html:root .BasicFooter {
+  background: rgba(6, 10, 24, 0.88) !important;
+  border-top: 1px solid var(--hx-bp-line) !important;
+  color: var(--hx-bp-soft) !important;
+}
+
+html:root .BottomSection {
+  background: rgba(16, 27, 46, 0.72) !important;
+}
+
+html:root .Header {
+  color: var(--hx-bp-text) !important;
+}
+
+/* --- Type ------------------------------------------------------------------ */
+
+html:root .BasicUI :is(h1, h2, h3) {
+  color: var(--hx-bp-text) !important;
+  font-family: var(--hx-font-display, "Harmony Montserrat", "Motiva Sans", sans-serif);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* --- Overlays -------------------------------------------------------------- */
+
+html:root :is(.GamepadDialogOverlay, .FullModalOverlay, .ModalOverlayBackground) {
+  background: rgba(3, 6, 14, 0.74) !important;
+}
+
+html:root :is(.ModalOverlayContent, .GamepadDialogOverlay .Panel) {
+  background: linear-gradient(180deg, rgba(22, 35, 59, 0.96), rgba(9, 15, 28, 0.98)) !important;
+  border: 1px solid var(--hx-bp-line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9) !important;
+  color: var(--hx-bp-text) !important;
+}
+
+/* --- Focus: unmistakable from a sofa -------------------------------------- */
+
+html:root :is(.gpfocus, .gpfocuswithin) {
+  outline: 3px solid #3d7cff !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(16, 95, 235, 0.24) !important;
+}
+
+html:root .FocusRingRoot {
+  color: #3d7cff !important;
+}
+
+/* --- Quick Access and main menu -------------------------------------------
+   Verified class names. On Millennium 3.6.3 these `browserviewpopup` targets
+   receive no Millennium CSS, so these rules are inert there; they are correct
+   for hosts that inject into them. */
+
+html:root .QuickAccessMenu {
+  background: rgba(9, 15, 28, 0.97) !important;
+  border-left: 1px solid var(--hx-bp-line) !important;
+  color: var(--hx-bp-soft) !important;
+}
+
+html:root .QuickAccessMenu .Menu {
+  background: transparent !important;
+}
+
+html:root .QuickAccessMenu .Selected {
+  background: rgba(16, 95, 235, 0.34) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+}
+
+html:root .QuickAccessMenu .PanelSectionTitle {
+  color: var(--hx-bp-muted) !important;
+}
+
+html:root .QuickAccessMenu .FieldLabel {
+  color: var(--hx-bp-soft) !important;
+}
+
+html:root .QuickAccessMenu .Toggle.On .ToggleRail {
+  background: rgba(16, 95, 235, 0.85) !important;
+}
+
+html:root .Menu.Panel:not(.QuickAccessMenu *) {
+  background: linear-gradient(180deg, rgba(22, 35, 59, 0.96), rgba(9, 15, 28, 0.98)) !important;
+  border: 1px solid var(--hx-bp-line) !important;
+  border-radius: 16px !important;
+  color: var(--hx-bp-soft) !important;
+}
+
+html:root .Item.Panel {
+  background: transparent !important;
+  border-radius: 12px !important;
+  color: var(--hx-bp-soft) !important;
+}
+
+html:root .Item.Panel:hover,
+html:root .Item.Active {
+  background: rgba(16, 95, 235, 0.28) !important;
+  color: var(--hx-bp-text) !important;
+}
+
+html:root .Item.Active .ItemLabel {
+  color: #ffffff !important;
+}
+
+html:root .ActiveDot {
+  background: #3d7cff !important;
+}
+
+/* --- Buttons ---------------------------------------------------------------
+   Buttons keep gamepad focus behaviour; only colour changes. */
+
+html:root .DialogButton,
+html:root .DialogButton.Primary {
+  border-radius: 12px;
+}
+
+html:root .DialogButton.Primary {
+  background: linear-gradient(180deg, #3d7cff, #105feb) !important;
+  border: 1px solid #105feb !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 10px 26px -12px rgba(16, 95, 235, 0.9) !important;
+}
+
+/* --- Progress and notification surfaces ----------------------------------- */
+
+html:root .DialogProgressBar_ProgressBarContainer,
+html:root .DialogProgressBar_ProgressBar {
+  background: rgba(27, 36, 56, 0.9) !important;
+  border-radius: 999px;
+}
+
+html:root .DialogProgressBar_ProgressBar {
+  background: linear-gradient(90deg, #105feb, #3d7cff) !important;
+}
+
+html:root .GamepadToastPlaceholder,
+html:root .SteamNotificationWrapper {
+  background: rgba(9, 15, 28, 0.98) !important;
+  border: 1px solid var(--hx-bp-line) !important;
+  border-radius: 14px !important;
+  color: var(--hx-bp-text) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

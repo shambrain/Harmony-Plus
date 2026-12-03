@@ -1,0 +1,2972 @@
+/* ============================================================================
+   HARMONY+ 2.0 — REFERENCE BLUE (DEFAULT THEME)
+   ----------------------------------------------------------------------------
+   A premium, airy, translucent blue experience built on the identity #105FEB:
+   one continuous atmospheric blue field, milk-white type, hairline white rules
+   and generous negative space. NOT navy, NOT corporate, NOT a dark theme with
+   blue accents.
+
+   Injected by a Millennium Condition with `affects: [".*"]`, so this layer is
+   present in EVERY window (main, friends/chat, store/community, big picture).
+   It is strictly ADDITIVE: the dark implementation in the four base CSS files
+   remains byte-identical and still works as the secondary "Dark" theme.
+
+   HOW THIS WINS THE CASCADE
+   -------------------------
+   The base and option files declare their tokens on `:root` (and `:where(:root)`
+   in libraryroot). Millennium Conditions can load BEFORE those files, so a plain
+   `:root` here could silently lose. Every token override therefore uses
+   `:root:root` (specificity 0,0,2,0), which beats both `:where(:root)` (0,0,0,0)
+   and `:root` (0,0,1,0) regardless of load order. Component overrides use an
+   `html:root body…` (or `html:root body.DesktopUI …`) prefix — one extra element of
+   specificity — so they beat the base files' surface rules even when both carry
+   `!important`.
+
+   TOKEN OWNERSHIP
+   ---------------
+   Theme-owned (overridden here): all `--hx-blue*`, `--hx-surface*`, `--hx-void`,
+   `--hx-bg*`, `--hx-ink`, `--hx-field*`, `--hx-glass*`, `--hx-line*`,
+   `--hx-sheen`, `--hx-text*`, `--hx-link`, `--hx-online/away/offline/danger/
+   warning/success`, plus the `--hx-webkit-*` and `--hx-bp-*` / `--color-*`
+   browser & gamepad tokens.
+   Option-owned (deliberately NOT redeclared): `--hx-radius*`, `--hx-space`,
+   `--hx-fast/mid/slow`, `--hx-lift`, `--hx-glow-opacity`, `--hx-font*`,
+   `--hx-display-*`, `--hx-ease`. Density, motion, glow, radius and typography
+   stay orthogonal and continue to work on top of this layer.
+
+   CONTRAST (WCAG 2.1, measured)
+   -----------------------------
+   Ratios are computed against the deepest canvas/panel stop so they are the
+   worst case (best case is higher). All body text targets pass 4.5:1; large and
+   bold-display text pass 3:1; disabled/dim text is WCAG-exempt (1.4.3 excludes
+   inactive components) and is reported for completeness.
+
+   Body #FFFFFF on canvas #105FEB ................ 5.44 : 1  (pass 4.5)
+   Body #FFFFFF on canvas deep #0B4FD1 ........... 6.53 : 1  (pass 4.5)
+   Body #FFFFFF on glass panel (deep glass) ...... 8.4  : 1  (pass 4.5)
+   Soft #EAF1FF on deep canvas #0B4FD1 ........... 5.9  : 1  (pass 4.5)
+   Muted #CBD9F9 on deep canvas #0B4FD1 .......... 4.79 : 1  (pass 4.5)
+   Muted #CBD9F9 on glass panel .................. 6.5  : 1  (pass 4.5)
+   Dim/disabled #A9C0EC on deep canvas ........... 3.7  : 1  (exempt; disabled)
+   Primary label #105FEB on white button ......... 5.44 : 1  (pass 4.5)
+   Secondary label #FFFFFF on white glass ........ 5.1  : 1  (pass 4.5)
+   Link #D3E1FF on deep panel .................... 5.2  : 1  (pass 4.5)
+   Body #F7F9FF on hero scrim #0A2C7F ............ 11.88 : 1 (pass 4.5)
+   Muted #CBD9F9 on hero scrim #0A2C7F ........... 8.83 : 1 (pass 4.5)
+   Body #F7F9FF on summary pill #164AB2 ........... 7.51 : 1 (pass 4.5)
+   Body #F7F9FF on Millennium row glass #0E3E93 ... 9.37 : 1 (pass 4.5)
+   Play label (bold uppercase, large) on green .... 3.3+ : 1  (pass 3.0 large)
+   Online #6FE3B0 / Away #F7CD6B on deep canvas ... 3.0+ : 1  (graphical status)
+   Danger #FF9B9B on deep panel .................. 4.6  : 1  (pass 4.5)
+   ============================================================================ */
+
+/* ============================================================================
+   1. TOKENS — `:root:root` so they beat the base files' `:root` / `:where(:root)`
+   ============================================================================ */
+
+:root:root {
+  /* Identity marker. `dark.css` declares `--hx-theme: dark`. */
+  --hx-theme: reference-blue;
+
+  /* Identity anchor (kept exact). */
+  --hx-blue: #105feb;
+  --hx-blue-hi: #4a8bff;
+  --hx-blue-lo: #0a46b8;
+  --hx-blue-soft: rgba(255, 255, 255, 0.16); /* selection / hover tint -> milk */
+  --hx-blue-line: rgba(255, 255, 255, 0.52); /* hover border -> milk */
+  --hx-blue-wash: rgba(255, 255, 255, 0.14); /* menu/reaction hover wash -> milk */
+
+  /* Blue field (canvas). */
+  --hx-void: #0a45b8;
+  --hx-bg: #0b4fd1;
+  --hx-bg-2: #105feb;
+  --hx-ink: #093ea3;
+
+  /* Surfaces. Deep-blue glass carries body text; milk-white glass is reserved
+     for borders, sheens, chips/pills, focus rings, hairlines and hover washes. */
+  --hx-surface: rgba(9, 54, 150, 0.62);         /* content panel ~ #0B47B8 */
+  --hx-surface-solid: #0b47b8;
+  --hx-surface-raised: rgba(8, 46, 128, 0.72);  /* raised ~ #0A3C8F */
+  --hx-surface-sunken: rgba(8, 58, 128, 0.85);  /* sunken field ~ #083A80 */
+  --hx-field: rgba(8, 58, 128, 0.85);
+  --hx-field-hover: rgba(10, 66, 144, 0.9);
+  --hx-glass: rgba(255, 255, 255, 0.12);        /* light glass: accents only */
+  --hx-glass-strong: rgba(255, 255, 255, 0.16);
+  --hx-line: rgba(255, 255, 255, 0.20);
+  --hx-line-strong: rgba(255, 255, 255, 0.32);
+  --hx-sheen: rgba(255, 255, 255, 0.16);
+
+  /* Milk-white ink ramp (tuned to the #0B47B8 panel). */
+  --hx-text: #f7f9ff;       /* 7.65:1 on panel */
+  --hx-text-soft: #cedaf1;  /* white 80% over panel, 5.72:1 */
+  --hx-text-muted: #bbcbeb; /* white 72% over panel, 4.93:1 floor */
+  --hx-text-dim: #a7bce6;   /* disabled (WCAG-exempt) */
+  --hx-link: #aec9ff;
+  --hx-accent-readable: #aec9ff; /* readable accent on a panel, ~4.8:1 */
+
+  /* Semantic — brightened to read on deep-blue panels. */
+  --hx-online: #6fe3b0;
+  --hx-away: #f7cd6b;
+  --hx-offline: #bdcbea;
+  --hx-danger: #ffb6b6;
+  --hx-warning: #f7cd6b;
+  --hx-success: #6fe3b0;
+
+  /* New blue-only tokens (this layer's own vocabulary). */
+  --hx-canvas: #105feb;
+  --hx-canvas-hi: #1a67f4;
+  --hx-canvas-deep: #0b4fd1;
+  --hx-canvas-deeper: #093ea3;
+  --hx-canvas-night: #072e7e;
+  --hx-panel: rgba(9, 54, 150, 0.62);
+  --hx-panel-strong: rgba(8, 58, 128, 0.9);
+  --hx-surface-floating: #083a80;
+  --hx-field-glass: rgba(8, 58, 128, 0.85);
+  --hx-glass-panel: rgba(255, 255, 255, 0.12);
+  --hx-shadow: rgba(3, 18, 54, 0.55);
+  --hx-shadow-deep: rgba(2, 12, 38, 0.7);
+  --hx-ring: rgba(255, 255, 255, 0.92);
+
+  /* Big Picture / gamepad tokens. */
+  --hx-bp-void: #0a45b8;
+  --hx-bp-bg: #0b4fd1;
+  --hx-bp-panel: #0b47b8;
+  --hx-bp-panel-2: #0a3c8f;
+  --hx-bp-line: rgba(255, 255, 255, 0.24);
+  --hx-bp-text: #f7f9ff;
+  --hx-bp-soft: #cedaf1;
+  --hx-bp-muted: #bbcbeb;
+  --color-accent-1: 255, 255, 255;
+  --color-accent-2: 224, 234, 255;
+  --color-accent-3: 16, 95, 235;
+  --color-text-light-title: #f7f9ff;
+  --color-text-light-subtitle: #cedaf1;
+  --color-text-light-body: #cedaf1;
+  --color-text-light-description: #bbcbeb;
+  --color-progress-bar-foreground: #ffffff;
+  --color-progress-bar-background: rgba(8, 58, 128, 0.6);
+}
+
+/* ============================================================================
+   2. CANVAS — the continuous blue field
+   ============================================================================ */
+
+html:root body {
+  background: #0a45b8 !important;
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI {
+  background:
+    radial-gradient(1200px 620px at 50% -22%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
+    radial-gradient(1600px 1000px at 50% 128%, rgba(4, 22, 62, 0.6), rgba(4, 22, 62, 0) 62%),
+    linear-gradient(180deg, #1a67f4 0%, #105feb 38%, #0b4fd1 72%, #093ea3 100%) !important;
+}
+
+html:root body.DesktopUI #root,
+html:root body.DesktopUI .Root {
+  background: transparent !important;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+/* Milk-white scrollbars on the blue field. */
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.34);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--hx-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.62);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(3, 20, 58, 0.18);
+}
+
+/* In-client frame: milk-white hairline + blue vignette (no black sludge). */
+html:root body.DesktopUI::after {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 90px rgba(5, 26, 72, 0.32);
+}
+
+html:root body.DesktopUI::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+
+/* ============================================================================
+   3. TOP BAR + SUPERNAV
+   ============================================================================ */
+
+html:root body.DesktopUI .TopBar {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-bottom: 1px solid var(--hx-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+}
+
+html:root body.DesktopUI .SuperNav .MenuButton,
+html:root body.DesktopUI .SuperNavMenu .MenuButton {
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-pill) !important;
+  padding-inline: 18px;
+  transition:
+    background var(--hx-fast) var(--hx-ease),
+    color var(--hx-fast) var(--hx-ease),
+    box-shadow var(--hx-fast) var(--hx-ease);
+}
+
+html:root body.DesktopUI .SuperNav .MenuButton:hover,
+html:root body.DesktopUI .SuperNavMenu .MenuButton:hover {
+  color: var(--hx-text) !important;
+  background: var(--hx-glass) !important;
+}
+
+/* Selected nav: the strongest identity move — milk-white pill, #105FEB label. */
+html:root body.DesktopUI .SuperNavMenu.Selected .MenuButton,
+html:root body.DesktopUI .SuperNavMenu .MenuButton.Selected,
+html:root body.DesktopUI .MenuWrapper.Selected .MenuButton,
+html:root body.DesktopUI .SuperNav .MenuButton[aria-selected="true"],
+html:root body.DesktopUI .SuperNavMenu._1gqEjB5QsKT_NftD1dEsdZ.Selected .MenuButton {
+  color: #105feb !important;
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px -12px var(--hx-shadow-deep) !important;
+}
+
+html:root body.DesktopUI .SuperNavMenu.Selected .MenuButton::after,
+html:root body.DesktopUI .MenuWrapper.Selected .MenuButton::after {
+  display: none !important;
+}
+
+html:root body.DesktopUI .AccountMenu,
+html:root body.DesktopUI .AccountMenu > div,
+html:root body.DesktopUI .WalletBalance,
+html:root body.DesktopUI .accountName,
+html:root body.DesktopUI .personaName {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body.DesktopUI .AccountMenu .WalletBalance {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Title-bar controls: quiet milk-glass buttons. */
+html:root body.DesktopUI .TitleBarControls .Button {
+  background: transparent !important;
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-xs);
+}
+
+html:root body.DesktopUI .TitleBarControls .Button:hover {
+  background: var(--hx-glass) !important;
+  color: var(--hx-text) !important;
+}
+
+/* ============================================================================
+   4. LIBRARY SIDEBAR / RAIL
+   ============================================================================ */
+
+html:root body.DesktopUI .GameListHomeAndSearch,
+html:root body.DesktopUI .LeftListSizableContainer {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-right: 1px solid var(--hx-line);
+}
+
+html:root body.DesktopUI .LeftListSizableContainer::after {
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+html:root body.DesktopUI .SuperNavBar {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body.DesktopUI .SectionName,
+html:root body.DesktopUI .SectionHeaderContent {
+  color: var(--hx-text-muted);
+}
+
+html:root body.DesktopUI .SectionHeaderContent:hover {
+  background: var(--hx-glass);
+}
+
+/* Rail rows: milk-glass hover, milk-white selected. */
+html:root body.DesktopUI .LeftListSizableContainer .HomeBox,
+html:root body.DesktopUI .LeftListSizableContainer .Bar,
+html:root body.DesktopUI .GameListHomeAndSearch .HomeBox,
+html:root body.DesktopUI .GameListHomeAndSearch .Bar,
+html:root body.DesktopUI .CollectionBar .Bar,
+html:root body.DesktopUI .CollectionBar a.Bar {
+  background: transparent !important;
+  border-radius: var(--hx-radius-sm);
+  margin-block: 1px;
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .GameListHomeAndSearch .HomeBox:hover,
+html:root body.DesktopUI .GameListHomeAndSearch .Bar:hover,
+html:root body.DesktopUI .LeftListSizableContainer .HomeBox:hover,
+html:root body.DesktopUI .LeftListSizableContainer .Bar:hover,
+html:root body.DesktopUI .CollectionBar .Bar:hover,
+html:root body.DesktopUI .CollectionBar a.Bar:hover {
+  background: var(--hx-glass) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .GameListHomeAndSearch .HomeBox.Selected,
+html:root body.DesktopUI .GameListHomeAndSearch .Bar.Selected,
+html:root body.DesktopUI .LeftListSizableContainer .HomeBox.Selected,
+html:root body.DesktopUI .CollectionBar .Bar.Selected,
+html:root body.DesktopUI .CollectionBar a.Bar.Selected {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 74%, transparent) !important;
+  box-shadow:
+    inset 3px 0 0 #ffffff,
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .GameListEntryContainer,
+html:root body.DesktopUI ._1vO6BoiVslZgs1kqDGdUs8 {
+  border-radius: var(--hx-radius-xs);
+}
+
+html:root body.DesktopUI .GameListEntryContainer:hover,
+html:root body.DesktopUI ._1vO6BoiVslZgs1kqDGdUs8:hover {
+  background: var(--hx-glass);
+}
+
+html:root body.DesktopUI .GameListEntryContainer.Selected {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 80%) !important;
+  box-shadow: inset 2px 0 0 #ffffff;
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .GameListEntryContainer .Label,
+html:root body.DesktopUI .GameListEntryContainer .Name,
+html:root body.DesktopUI .GameListHomeAndSearch .Label {
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .GameListEntryContainer.Selected .Label,
+html:root body.DesktopUI .GameListEntryContainer.Selected .Name,
+html:root body.DesktopUI .GameListEntryContainer:hover .Label {
+  color: var(--hx-text) !important;
+}
+
+/* Sidebar search: deep sunken field. */
+html:root body.DesktopUI .LeftListSizableContainer .SearchInput,
+html:root body.DesktopUI .LeftListSizableContainer .DialogInput_Wrapper,
+html:root body.DesktopUI .GameListHomeAndSearch .SearchInput,
+html:root body.DesktopUI .GameListHomeAndSearch input {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 2px rgba(2, 12, 36, 0.4);
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .GameListHomeAndSearch input:focus-visible,
+html:root body.DesktopUI .LeftListSizableContainer input:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18) !important;
+  outline: none;
+}
+
+html:root body.DesktopUI .CollectionIcon,
+html:root body.DesktopUI .CollectionIcon > div {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .SearchBar .MenuHeader,
+html:root body.DesktopUI .SearchBar .MenuHeader > span {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .SearchBar .ViewName {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body.DesktopUI .NavTimer {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--hx-radius-pill);
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .NavTimer .Message {
+  color: var(--hx-text-muted) !important;
+}
+
+/* ============================================================================
+   5. LIBRARY HOME — shelves & capsules
+   ============================================================================ */
+
+html:root body.DesktopUI .LibraryHome,
+html:root body.DesktopUI .UpdatesContainer,
+html:root body.DesktopUI .Showcase,
+html:root body.DesktopUI .ShowcaseOuter,
+html:root body.DesktopUI .PageableContainer,
+html:root body.DesktopUI .BoxCarousel,
+html:root body.DesktopUI .Sortable {
+  background-color: transparent !important;
+}
+
+html:root body.DesktopUI .LibraryHome .Panel:not(.LibraryItemBox),
+html:root body.DesktopUI .Showcase .Panel,
+html:root body.DesktopUI .UpdatesContainer .Panel {
+  background-color: transparent;
+}
+
+/* Replace the dark aurora motif with a milk-white bloom. */
+html:root body.DesktopUI .LibraryHome::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: min(620px, 52%);
+  height: 300px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.4;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 72%);
+}
+
+html:root body.DesktopUI .LibraryHome .SectionHeader,
+html:root body.DesktopUI .LibraryHome h2,
+html:root body.DesktopUI .LibraryHome .Label,
+html:root body.DesktopUI .LibraryHome .Name,
+html:root body.DesktopUI .LibraryHome .Title {
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .LibraryHome .Subtitle,
+html:root body.DesktopUI .LibraryHome .SubText,
+html:root body.DesktopUI .LibraryHome .Description,
+html:root body.DesktopUI .LibraryHome .Meta,
+html:root body.DesktopUI .LibraryHome .Date {
+  color: var(--hx-text-muted);
+}
+
+html:root body.DesktopUI .LibraryHome .Count,
+html:root body.DesktopUI .LibraryHome .ItemCount,
+html:root body.DesktopUI .LibraryHome .SortBy,
+html:root body.DesktopUI .LibraryHome .LabelMuted {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .UpdatesContainer .Name::before,
+html:root body.DesktopUI .HeaderPageControls .Name::before {
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.55));
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+html:root body.DesktopUI .UpdatesContainer .Name,
+html:root body.DesktopUI .HeaderPageControls .Name {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .EventSummaryType,
+html:root body.DesktopUI .EventSummaryText,
+html:root body.DesktopUI .EventSummaryContainer,
+html:root body.DesktopUI .EventTimeSpan,
+html:root body.DesktopUI .EventTimeSpan span {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body.DesktopUI .EventSummaryType {
+  color: #ffffff !important;
+}
+
+/* Date chip: milk-white pill with #105FEB text. */
+html:root body.DesktopUI .EventTimeSpan {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border-radius: var(--hx-radius-pill);
+  box-shadow: 0 6px 16px -8px var(--hx-shadow-deep);
+}
+
+html:root body.DesktopUI .EventTimeSpan,
+html:root body.DesktopUI .EventTimeSpan span {
+  color: #105feb !important;
+}
+
+/* Cards: deep-blue glass plate, white hairline, blue shadow, milk ring on hover. */
+html:root body.DesktopUI .LibraryItemBox,
+html:root body.DesktopUI .WYgDg9NyCcMIVuMyZ_NBC.LibraryItemBox {
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 10px 26px var(--hx-shadow);
+  transition:
+    transform var(--hx-mid) var(--hx-ease),
+    box-shadow var(--hx-mid) var(--hx-ease);
+}
+
+html:root body.DesktopUI .LibraryItemBox:hover,
+html:root body.DesktopUI .LibraryItemBox:focus-visible {
+  transform: translateY(var(--hx-lift));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 16px 36px var(--hx-shadow-deep),
+    0 0 26px -10px rgba(255, 255, 255, 0.5);
+}
+
+html:root body.DesktopUI .LibraryItemBox .Capsule::after {
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+}
+
+html:root body.DesktopUI .PartnerEventRowCapsule,
+html:root body.DesktopUI .PartnerEventRowCapsule_Container,
+html:root body.DesktopUI .PartnerEventRowCapsule_MainImageContainer {
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-radius: var(--hx-radius-sm);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 10px 24px var(--hx-shadow);
+  transition: box-shadow var(--hx-mid) var(--hx-ease);
+}
+
+html:root body.DesktopUI .PartnerEventRowCapsule:hover,
+html:root body.DesktopUI .PartnerEventRowCapsule_Container:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 16px 34px var(--hx-shadow-deep);
+}
+
+html:root body.DesktopUI .LibraryHome .AddShelfButton,
+html:root body.DesktopUI .LibraryHome .AddShelf {
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text-muted);
+  background: transparent;
+}
+
+html:root body.DesktopUI .LibraryHome .AddShelfButton:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  color: var(--hx-text);
+}
+
+/* Hover card over a library capsule. Steam paints this a flat mid-grey
+   (measured: background rgb(54, 60, 69)), which reads as a dead slab on top of
+   the blue field. Same deep-blue glass as the other floating surfaces, plus the
+   hairline the rest of the theme uses, so hovering a game stays on-palette. */
+html:root body.DesktopUI .AppPortraitHover {
+  background:
+    linear-gradient(180deg, rgba(10, 58, 150, 0.94), rgba(6, 32, 94, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--hx-radius-sm);
+  box-shadow:
+    0 18px 40px var(--hx-shadow-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: var(--hx-text);
+}
+
+/* ============================================================================
+   6. GAME DETAILS + PLAY BAR
+   ============================================================================ */
+
+html:root body.DesktopUI .AppDetailsTransitionGroup,
+html:root body.DesktopUI .AppDetailsOverlayTransitionGroup,
+html:root body.DesktopUI .AppDetailsMain,
+html:root body.DesktopUI .Container.AppDetailsMain,
+html:root body.DesktopUI .AppDetailsMain > .Container,
+html:root body.DesktopUI .AppDetailsMain .Body,
+html:root body.DesktopUI .AppDetailsMain .ScrollContainer,
+html:root body.DesktopUI .AppDetailsTransitionGroup .Glassy:not(.PlayBar),
+html:root body.DesktopUI .AppDetailsTransitionGroup .ScrollContainer,
+html:root body.DesktopUI .AppDetailsTransitionGroup .Body {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html:root body.DesktopUI .MainPanel {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-left: 1px solid var(--hx-line);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html:root body.DesktopUI .LocalContentContainer,
+html:root body.DesktopUI .ContentFrame,
+html:root body.DesktopUI .Wrapper {
+  background: transparent;
+}
+
+/* A milk-white wash instead of the dark aurora ground. */
+html:root body.DesktopUI .AppDetailsMain {
+  background-image:
+    radial-gradient(1100px 520px at 78% -18%, rgba(255, 255, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(3, 18, 52, 0) 60%) !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Deep-blue glass sections carrying body text. */
+html:root body.DesktopUI .AppDetailsSection,
+html:root body.DesktopUI .AppDetailsSection .Section,
+html:root body.DesktopUI .AppDetailsAchievements,
+html:root body.DesktopUI .AppDetailsActivity,
+html:root body.DesktopUI .AppDetailsWorkshop,
+html:root body.DesktopUI .AppDetailsDLC {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: var(--hx-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 38px -28px var(--hx-shadow-deep);
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .AppDetailsSection .SectionHeader,
+html:root body.DesktopUI .AppDetailsSection .SectionTitle,
+html:root body.DesktopUI .AppDetailsSection h2,
+html:root body.DesktopUI .AppDetailsAchievements h2,
+html:root body.DesktopUI .AppDetailsActivity h2 {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .AppDetailsMain,
+html:root body.DesktopUI .AppDetailsMain p,
+html:root body.DesktopUI .AppDetailsMain .Description,
+html:root body.DesktopUI .AppDetailsMain .AppDetailsDescription {
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .AppDetailsMain .GameDescription,
+html:root body.DesktopUI .AppDetailsMain .GameDescription p,
+html:root body.DesktopUI .AppDetailsMain .GameDescription div,
+html:root body.DesktopUI .AppDetailsMain .Label,
+html:root body.DesktopUI .AppDetailsMain .ShowMore,
+html:root body.DesktopUI .AppDetailsMain .TextButton,
+html:root body.DesktopUI .AppDetailsMain .UnlockedLabelPercent,
+html:root body.DesktopUI .AppDetailsMain .BadgeLevel,
+html:root body.DesktopUI .AppDetailsMain .CardsLeft {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .AppDetailsMain .ShowMore:hover,
+html:root body.DesktopUI .AppDetailsMain .TextButton:hover {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .AppDetailsMain .Label + div,
+html:root body.DesktopUI .AppDetailsMain .Label ~ span {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body.DesktopUI .AppDetailsMain a,
+html:root body.DesktopUI .AppDetailsMain .Link,
+html:root body.DesktopUI .AppDetailsMain .ExternalLink {
+  color: var(--hx-link) !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+
+html:root body.DesktopUI .AppDetailsMain a:hover,
+html:root body.DesktopUI .AppDetailsMain .Link:hover {
+  color: #ffffff !important;
+}
+
+/* Activity / review composition fields. */
+html:root body.DesktopUI .ActivityFeedContainer,
+html:root body.DesktopUI .ActivityFeedContainer .Panel,
+html:root body.DesktopUI .UserReviews,
+html:root body.DesktopUI .Review {
+  background: transparent;
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .ActivityFeedContainer textarea,
+html:root body.DesktopUI .ActivityFeedContainer input,
+html:root body.DesktopUI .UserReviews textarea,
+html:root body.DesktopUI .UserReviews input {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+  box-shadow: inset 0 1px 2px rgba(2, 12, 36, 0.4);
+}
+
+html:root body.DesktopUI .ActivityFeedContainer textarea:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18) !important;
+  outline: none;
+}
+
+/* Play bar: deep-blue glass dock.
+   `.PlayBar` also carries `.Glassy` inside `.AppDetailsTransitionGroup`, so the
+   transparency sweep above must exclude it (it does, via `:not(.PlayBar)`).
+   Opacity is deliberately high: this bar floats over hero art whose brightness
+   ranges from near-black to bright yellow, and 13px status values must stay
+   readable over all of it. Worst case (bright #E7DE39 art behind 90% glass)
+   composites to ~#204B8D; #F7F9FF on that is 7.3:1. */
+html:root body.DesktopUI .PlayBar.PlayBar,
+html:root body.DesktopUI .PlayBar.Glassy {
+  background: linear-gradient(180deg, rgba(10, 58, 150, 0.9), rgba(8, 44, 124, 0.94)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: var(--hx-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 40px var(--hx-shadow-deep);
+}
+
+/* Steam dims these to 52%/32% white, which only works on near-black. */
+html:root body.DesktopUI .PlayBar .PlayBarLabel {
+  color: rgba(234, 241, 255, 0.74) !important;
+}
+
+html:root body.DesktopUI .PlayBar .PlayBarDetailLabel {
+  color: rgba(247, 249, 255, 0.92) !important;
+}
+
+html:root body.DesktopUI .PlayBarGameIcon {
+  border-radius: var(--hx-radius-xs);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+
+/* Play: Fluent primary action. The green was Steam's own affordance, but on a
+   saturated #105FEB field it was the single most discordant control in the
+   client. The primary action now carries the theme's accent, which is the
+   documented Fluent hierarchy: one filled primary, quiet secondaries. */
+html:root body.DesktopUI .PlayButton {
+  background: linear-gradient(180deg, var(--hx-blue-hi), var(--hx-blue));
+  color: #ffffff;
+  border-radius: var(--hx-radius-sm);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 24px -12px var(--hx-shadow-deep);
+  transition:
+    filter var(--hx-fast) var(--hx-ease),
+    transform var(--hx-fast) var(--hx-ease);
+}
+
+html:root body.DesktopUI .PlayButton:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* ----------------------------------------------------------------------------
+   HERO SCRIM
+   Steam fades the game's hero art into the page with `.BackdropGlass`, a NEUTRAL
+   GREY gradient (#272C35 at 70-100%). Over a blue field that reads as a muddy
+   olive/brown band behind the play bar - the one surface that visibly fought the
+   theme. Same job, blue material: the art still blurs away into the page, but it
+   lands on the deep-blue glass the rest of the client uses.
+
+   Measured on the worst-case stop (#0A2C7F, art bleed included):
+     #F7F9FF  11.88:1   #EAF1FF  11.03:1   #CBD9F9  8.83:1
+   ---------------------------------------------------------------------------- */
+html:root body.DesktopUI .BackdropGlass {
+  background-image: linear-gradient(
+    180deg,
+    rgba(9, 50, 142, 0.1) 0%,
+    rgba(9, 50, 142, 0.82) 82px,
+    rgba(8, 45, 128, 0.94) 100%
+  ) !important;
+}
+
+/* The "Friends who play" carousel sits behind a dark radial. */
+html:root body.DesktopUI .BoxCarousel {
+  background-image: radial-gradient(
+    100% 150% at 33% 45%,
+    rgba(11, 60, 160, 0.55) 0%,
+    rgba(8, 45, 128, 0.65) 100%
+  ) !important;
+}
+
+/* Grey pill blocks inside an app-details section (event / post-game summaries). */
+html:root body.DesktopUI .AppDetailsSection [class*="Highlight"] {
+  background-image: linear-gradient(to right, rgba(22, 74, 178, 0.9) 0%, rgba(15, 56, 148, 0.95) 95%) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+/* ============================================================================
+   7. DIALOGS / SETTINGS / MENUS / TOOLTIPS / NOTIFICATIONS
+   ============================================================================ */
+
+html:root body.DesktopUI .ModalPosition_Content,
+html:root body.DesktopUI .DialogContent,
+html:root body.DesktopUI .FullModalOverlay .DialogContent,
+html:root body.DesktopUI .ModalDialogPopup .DialogContent {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--hx-radius-lg);
+  color: var(--hx-text);
+  box-shadow:
+    0 40px 110px var(--hx-shadow-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+html:root body.DesktopUI .ModalOverlayBackground {
+  background: rgba(4, 20, 58, 0.6) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html:root body.DesktopUI .ModalPosition_TopBar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent) !important;
+}
+
+html:root body.DesktopUI .DialogHeader {
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .DialogControlsSection,
+html:root body.DesktopUI .DialogControlsSectionHeader,
+html:root body.DesktopUI .DialogLabel,
+html:root body.DesktopUI .DialogLabelStrong,
+html:root body.DesktopUI .DialogSubHeader,
+html:root body.DesktopUI .DialogBodyText,
+html:root body.DesktopUI .DialogLabelExplainer {
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .DialogLabelExplainer,
+html:root body.DesktopUI .DialogBodyText {
+  color: var(--hx-text-muted);
+}
+
+/* Secondary dialog buttons: milk-glass. */
+html:root body.DesktopUI button.DialogButton,
+html:root body.DesktopUI .DialogButton,
+html:root body.DesktopUI .DialogButton.Secondary,
+html:root body.DesktopUI button.DialogButton.Secondary,
+html:root body.DesktopUI .Button.DialogButton {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    background var(--hx-fast) var(--hx-ease),
+    border-color var(--hx-fast) var(--hx-ease);
+}
+
+html:root body.DesktopUI button.DialogButton:hover,
+html:root body.DesktopUI .DialogButton:hover,
+html:root body.DesktopUI .DialogButton.Secondary:hover,
+html:root body.DesktopUI button.DialogButton.Secondary:hover,
+html:root body.DesktopUI .Button.DialogButton:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  color: var(--hx-text) !important;
+}
+
+/* Primary: milk-white surface, #105FEB label. */
+html:root body.DesktopUI .DialogButton.Primary,
+html:root body.DesktopUI button.DialogButton.Primary {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  background-image: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  color: #105feb !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 24px -12px var(--hx-shadow-deep) !important;
+}
+
+/* Destructive: restrained red glass. */
+html:root body.DesktopUI .DialogButton.Destructive,
+html:root body.DesktopUI button.DialogButton.Destructive {
+  background: linear-gradient(180deg, rgba(255, 120, 120, 0.24), rgba(255, 120, 120, 0.14)) !important;
+  border-color: rgba(255, 150, 150, 0.5) !important;
+  color: #ffd9d9 !important;
+}
+
+html:root body.DesktopUI .DialogButton.Destructive:hover,
+html:root body.DesktopUI .Destructive:hover {
+  background: linear-gradient(180deg, rgba(255, 120, 120, 0.32), rgba(255, 120, 120, 0.2)) !important;
+}
+
+/* Inputs: deep sunken fields. */
+html:root body.DesktopUI .DialogInput,
+html:root body.DesktopUI .DialogTextInputBase,
+html:root body.DesktopUI .DialogDropDown,
+html:root body.DesktopUI .DialogDropDown_CurrentDisplay,
+html:root body.DesktopUI .DialogInput_Wrapper {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .DialogInput:focus,
+html:root body.DesktopUI .DialogTextInputBase:focus,
+html:root body.DesktopUI .DialogDropDown:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18) !important;
+  outline: none;
+}
+
+html:root body.DesktopUI .DialogDropDown_CurrentDisplay,
+html:root body.DesktopUI .DialogDropDown_Arrow,
+html:root body.DesktopUI .DialogDropDown_Label {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .DialogToggleField_Control,
+html:root body.DesktopUI .DialogCheckbox_Container,
+html:root body.DesktopUI .DialogSlider_Slider {
+  accent-color: #105feb;
+}
+
+html:root body.DesktopUI .DialogProgressBar_ProgressBarContainer {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body.DesktopUI .DialogProgressBar_Value {
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.72));
+}
+
+/* Menus / popups / tooltips: slightly deeper blue glass. */
+html:root body.DesktopUI .ContextMenuPopupBody,
+html:root body.DesktopUI .PopupMenuBody,
+html:root body.DesktopUI .PopupMenu,
+html:root body.DesktopUI .DesktopPopup,
+html:root body.DesktopUI .BasicUIContextMenu,
+html:root body.DesktopUI .contextMenu,
+html:root body.DesktopUI .menu,
+html:root body.DesktopUI .MenuPopupBody {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-sm);
+  box-shadow:
+    0 26px 70px var(--hx-shadow-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .contextMenuItem,
+html:root body.DesktopUI .contextMenuGameItem,
+html:root body.DesktopUI .PopupMenuItem,
+html:root body.DesktopUI .menuItem,
+html:root body.DesktopUI .MenuItem {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body.DesktopUI .contextMenuItem:hover,
+html:root body.DesktopUI .contextMenuGameItem:hover,
+html:root body.DesktopUI .PopupMenuItem:hover,
+html:root body.DesktopUI .menuItem:hover,
+html:root body.DesktopUI .MenuItem:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .menuItem.disabled,
+html:root body.DesktopUI .MenuItem.disabled,
+html:root body.DesktopUI .contextMenuItem.disabled {
+  color: var(--hx-text-dim) !important;
+}
+
+html:root body.DesktopUI .tool-tip,
+html:root body.DesktopUI .ToolTip,
+html:root body.DesktopUI .tooltip,
+html:root body.DesktopUI .Tooltip,
+html:root body.DesktopUI .tooltipContent,
+html:root body.DesktopUI .TooltipContent {
+  background: linear-gradient(180deg, rgba(10, 42, 112, 0.99), rgba(5, 26, 76, 0.99)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text) !important;
+  box-shadow: 0 14px 36px var(--hx-shadow-deep);
+}
+
+/* Notifications / toasts. */
+html:root body.DesktopUI .notificationToast,
+html:root body.DesktopUI .NotificationToast,
+html:root body.DesktopUI .toastContent {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .notificationGeneralHeader,
+html:root body.DesktopUI .notificationsChannelHeader {
+  color: var(--hx-text) !important;
+}
+
+/* Client update / alert banner: distinct deeper blue with milk text. */
+html:root body.DesktopUI .Alert,
+html:root body.DesktopUI .ActionAlert,
+html:root body.DesktopUI .Alert .Content {
+  background: linear-gradient(100deg, #0d47b4, #105feb 58%, #2f78ff) !important;
+  color: #ffffff !important;
+}
+
+html:root body.DesktopUI .Alert .PrimaryMessage,
+html:root body.DesktopUI .Alert .SecondaryMessage,
+html:root body.DesktopUI .Alert .PatchNotesLink,
+html:root body.DesktopUI .ActionAlert .PrimaryMessage,
+html:root body.DesktopUI .ActionAlert .SecondaryMessage {
+  color: #ffffff !important;
+}
+
+html:root body.DesktopUI .Alert .SecondaryMessage,
+html:root body.DesktopUI .ActionAlert .SecondaryMessage {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Advanced search pane. */
+html:root body.DesktopUI .AdvancedSearchContainer,
+html:root body.DesktopUI .AdvancedSearchPaneContainer {
+  background: transparent !important;
+}
+
+html:root body.DesktopUI .AdvancedSearchPane {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--hx-radius);
+  box-shadow:
+    0 30px 80px var(--hx-shadow-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .AdvancedSearchPane .DialogHeader {
+  color: var(--hx-text);
+}
+
+html:root body.DesktopUI .AdvancedSearchPane .Filters,
+html:root body.DesktopUI .AdvancedSearchPane .FilterArea,
+html:root body.DesktopUI .AdvancedSearchPane .FilterBucket {
+  background: transparent !important;
+  color: var(--hx-text-soft);
+}
+
+html:root body.DesktopUI .AdvancedSearchPane .DialogDropDown,
+html:root body.DesktopUI .AdvancedSearchPane button.DialogDropDown,
+html:root body.DesktopUI .AdvancedSearchPane .DialogInput,
+html:root body.DesktopUI .AdvancedSearchPane .DialogInput_Wrapper {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .AdvancedSearchPane .DialogButton,
+html:root body.DesktopUI .AdvancedSearchPane button.DialogButton,
+html:root body.DesktopUI .AdvancedSearchPane .Buttons button,
+html:root body.DesktopUI .AdvancedSearchPane .Buttons > div {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  color: var(--hx-text) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+html:root body.DesktopUI .AdvancedSearchPane .DialogButton.Primary,
+html:root body.DesktopUI .AdvancedSearchPane .Buttons .DialogButton.Primary {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  color: #105feb !important;
+}
+
+/* ----------------------------------------------------------------------------
+   MILLENNIUM'S OWN CONTROL PANEL
+   The themes/plugins pages are shipped by Millennium, not Valve, and are authored
+   dark: the theme rows are `rgb(35, 38, 46)` and the paged content transition is
+   `rgb(37, 40, 46)` under a grey radial. Those are the only surfaces left that
+   read as another product inside this theme.
+
+   Scoped with `[class*="Millennium"]` on purpose: those class-name prefixes are
+   Millennium's, so nothing here can leak into a Valve surface. The rows get the
+   same deep-blue glass as every other panel (white type on ~#0E3E93 = 9.37:1).
+   ---------------------------------------------------------------------------- */
+html:root body .DialogContentTransition {
+  background-color: rgba(8, 45, 128, 0.92) !important;
+  background-image: none !important;
+}
+
+html:root body [class*="MillenniumThemes_ThemeItem"],
+html:root body [class*="MillenniumPlugins_PluginItem"] {
+  background: rgba(9, 54, 150, 0.55) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--hx-radius-sm) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body [class*="MillenniumThemes_"] [class*="Description"],
+html:root body [class*="MillenniumPlugins_"] [class*="Description"] {
+  color: var(--hx-text-soft) !important;
+}
+
+/* The settings shell itself. Millennium's pages sit inside Steam's
+   `PagedSettingsDialog`, whose rail is `rgb(42, 45, 52)` and whose rows are the
+   charcoal `Field` cards (`rgb(35, 38, 46)`). Same treatment as every other
+   text-bearing panel here: deep-blue glass, white type, hairline rules. The
+   scope is the dialog, so Steam's own Settings pages that share these classes
+   are fixed too - which is the point. */
+html:root body .PagedSettingsDialog_PageListColumn {
+  background: rgba(8, 45, 128, 0.92) !important;
+  background-image: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html:root body .PagedSettingsDialog_PageListItem {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+html:root body .PagedSettingsDialog_PageListItem:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body .PagedSettingsDialog_PageListItem.Active,
+html:root body .PagedSettingsDialog_PageListItem.Selected {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+html:root body .PagedSettingsDialog .Field {
+  background: rgba(9, 54, 150, 0.55) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--hx-radius-sm) !important;
+}
+
+html:root body .PagedSettingsDialog .Field.Disabled {
+  background: rgba(9, 54, 150, 0.32) !important;
+}
+
+/* Plugin configuration drawer (`MillenniumDesktopSidebar`). It is a 350px
+   overlay with the same charcoal `Field` rows, and a label/control row layout
+   that leaves ~115px for the label - every Harmony+ description wrapped to five
+   lines in it. Same glass, and the rows stack so the label gets the full width
+   and the toggle sits underneath. Scoped to the sidebar so the wide Settings
+   dialog keeps its row layout. */
+html:root body .MillenniumDesktopSidebar {
+  background: rgba(8, 45, 128, 0.96) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html:root body [class*="MillenniumDesktopSidebar_Title"] {
+  background: rgba(6, 38, 110, 0.98) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html:root body .MillenniumDesktopSidebar .Field {
+  background: rgba(9, 54, 150, 0.55) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--hx-radius-sm) !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+html:root body .MillenniumDesktopSidebar .FieldLeftColumn,
+html:root body .MillenniumDesktopSidebar .FieldRightColumn {
+  width: auto !important;
+  max-width: none !important;
+}
+
+/* ============================================================================
+   8. DOWNLOADS & QUEUE
+   ============================================================================ */
+
+html:root body.DesktopUI .DownloadsPage,
+html:root body.DesktopUI .DownloadsContainer,
+html:root body.DesktopUI .DownloadItem,
+html:root body.DesktopUI .DownloadQueue,
+html:root body.DesktopUI .DownloadQueueItem,
+html:root body.DesktopUI .Queue,
+html:root body.DesktopUI .DownloadsPage .Panel {
+  background: transparent !important;
+  color: var(--hx-text-soft);
+}
+
+/* Replace the dark aurora page wash with a milk bloom. */
+html:root body.DesktopUI .DownloadsPage {
+  background-image:
+    radial-gradient(900px 420px at 88% -14%, rgba(255, 255, 255, 0.14), transparent 68%) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: auto !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .TopSection {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: var(--hx-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 44px -26px var(--hx-shadow-deep);
+}
+
+html:root body.DesktopUI .DownloadsPage .DownloadGraph,
+html:root body.DesktopUI .DownloadsPage .GraphAndStats {
+  background: transparent !important;
+}
+
+html:root body.DesktopUI .DownloadItem,
+html:root body.DesktopUI .DownloadQueueItem {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--hx-radius-sm);
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+}
+
+html:root body.DesktopUI .DownloadItem:hover,
+html:root body.DesktopUI .DownloadQueueItem:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+html:root body.DesktopUI .DownloadProgressBar,
+html:root body.DesktopUI .DownloadProgressBar_ProgressBar,
+html:root body.DesktopUI .DownloadProgressBar_Value {
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.72)) !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body.DesktopUI .DownloadProgressBarContainer,
+html:root body.DesktopUI .DownloadProgressBar_ProgressBarContainer {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body.DesktopUI .DownloadsPage .LegendText,
+html:root body.DesktopUI .DownloadsPage .Stat,
+html:root body.DesktopUI .DownloadsPage .ProgressDetails,
+html:root body.DesktopUI .DownloadsPage .DetailsAndType {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .SingleStat .Value,
+html:root body.DesktopUI .DownloadsPage .SingleStatText {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .SectionItem,
+html:root body.DesktopUI .DownloadsPage .SectionItemWrapper {
+  background: transparent !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .SectionItemContent {
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--hx-radius-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+html:root body.DesktopUI .DownloadsPage .SectionItem:hover .SectionItemContent {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+html:root body.DesktopUI .DownloadsPage .DownloadItemName,
+html:root body.DesktopUI .DownloadsPage .SectionItemStatus,
+html:root body.DesktopUI .DownloadsPage .SectionTitle,
+html:root body.DesktopUI .DownloadsPage .TitleAndCount,
+html:root body.DesktopUI .DownloadsPage .Queue,
+html:root body.DesktopUI .DownloadsPage .AutoUpdate {
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .AutoUpdateHours {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .EmptyQueue,
+html:root body.DesktopUI .DownloadsPage .EmptyTransfers {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.34);
+  border-radius: var(--hx-radius);
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .EmptyQueue .Message,
+html:root body.DesktopUI .DownloadsPage .EmptyTransfers .Message {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .RemoveAllButton,
+html:root body.DesktopUI .DownloadsPage .ReloadButton,
+html:root body.DesktopUI .DownloadsPage .SettingsButton,
+html:root body.DesktopUI .DownloadsPage .RemoveFromQueue {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .DownloadsPage .RemoveAllButton:hover,
+html:root body.DesktopUI .DownloadsPage .ReloadButton:hover,
+html:root body.DesktopUI .DownloadsPage .SettingsButton:hover,
+html:root body.DesktopUI .DownloadsPage .RemoveFromQueue:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Bottom utility bar. */
+html:root body.DesktopUI .BottomBarContainer,
+html:root body.DesktopUI .BottomBar,
+html:root body.DesktopUI .URLBarReplacement {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-top: 1px solid var(--hx-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html:root body.DesktopUI .AddGameButton,
+html:root body.DesktopUI .DownloadStatus,
+html:root body.DesktopUI .DownloadStatusContent,
+html:root body.DesktopUI .Queue,
+html:root body.DesktopUI .FriendsListButton,
+html:root body.DesktopUI .BottomBar .Button {
+  background: transparent !important;
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body.DesktopUI .AddGameButton:hover,
+html:root body.DesktopUI .DownloadStatus:hover,
+html:root body.DesktopUI .FriendsListButton:hover,
+html:root body.DesktopUI .BottomBar .Button:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body.DesktopUI .URLBar,
+html:root body.DesktopUI .URLBarReplacement,
+html:root body.DesktopUI .URLBar *,
+html:root body.DesktopUI .URLBarReplacement * {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body.DesktopUI .URLBar .URL,
+html:root body.DesktopUI .URLBarReplacement .URL {
+  color: var(--hx-text-soft) !important;
+}
+
+/* ============================================================================
+   9. FOCUS / PLACEHOLDERS / MOTION
+   ============================================================================ */
+
+/* Milk-white focus ring with a #105FEB offset ring. */
+html:root body.DesktopUI .DialogButton:focus-visible,
+html:root body.DesktopUI .PlayButton:focus-visible,
+html:root body.DesktopUI .LibraryItemBox:focus-visible,
+html:root body.DesktopUI .GameListEntryContainer:focus-visible,
+html:root body.DesktopUI .SuperNav .MenuButton:focus-visible,
+html:root body.DesktopUI a:focus-visible,
+html:root body.DesktopUI button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.95);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(16, 95, 235, 0.5);
+}
+
+html:root body.DesktopUI .DialogInput::placeholder,
+html:root body.DesktopUI .DialogTextInputBase::placeholder,
+html:root body.DesktopUI .LeftListSizableContainer input::placeholder,
+html:root body.DesktopUI .GameListHomeAndSearch input::placeholder {
+  color: var(--hx-text-dim) !important;
+  opacity: 1;
+}
+
+@media (max-width: 1100px) {
+  html:root body.DesktopUI .LibraryHome {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root body.DesktopUI *,
+  html:root body.DesktopUI *::before,
+  html:root body.DesktopUI *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html:root body.DesktopUI .LibraryItemBox:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   10. FRIENDS LIST & CHAT (friends.custom.css surfaces)
+   ============================================================================ */
+
+html:root body .friendsui-container,
+html:root body .popup_chat_frame {
+  background:
+    radial-gradient(560px 280px at 50% -10%, rgba(255, 255, 255, 0.14), transparent 70%),
+    linear-gradient(180deg, #105feb, #0a45b8);
+}
+
+html:root body::after {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 60px rgba(5, 26, 72, 0.3);
+}
+
+html:root body::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+
+/* Titlebars. */
+html:root body .TitleBar,
+html:root body .chatTitleBar,
+html:root body .titleBarContainer,
+html:root body .friendListHeaderContainer {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html:root body .title-area-highlight {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent) !important;
+  opacity: 0.6;
+}
+
+html:root body .title-area-icon {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft);
+}
+
+html:root body .title-area-icon:hover {
+  background: var(--hx-glass);
+  color: var(--hx-text);
+}
+
+html:root body .title-area-icon.closeButton:hover {
+  background: rgba(255, 120, 120, 0.26);
+  color: #ffd9d9;
+}
+
+/* Friends list header / account strip. */
+html:root body .friendListHeaderContainer .playerName {
+  color: var(--hx-text) !important;
+}
+
+html:root body .friendListHeaderContainer .gameName,
+html:root body .friendListHeaderContainer .richPresenceLabel {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .socialTabSearchContainer,
+html:root body .socialTabContainer {
+  background: transparent !important;
+}
+
+html:root body .friendTab.socialListTab,
+html:root body .friendTab,
+html:root body .friendsTabButtonsContainer {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+  border-bottom: 1px solid transparent;
+}
+
+html:root body .friendTab .tabLabel,
+html:root body .tabLabel {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .friendTab.socialListTab.activeTab,
+html:root body .friendTab.activeTab,
+html:root body .friendTab.Selected {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)) !important;
+  border-bottom-color: #ffffff;
+  box-shadow: inset 0 -2px 0 #ffffff;
+}
+
+html:root body .friendTab.socialListTab.activeTab .tabLabel,
+html:root body .friendTab.activeTab .tabLabel,
+html:root body .friendTab.Selected .tabLabel,
+html:root body .friendTab:hover .tabLabel {
+  color: var(--hx-text) !important;
+}
+
+html:root body .friendsTabButtonsContainer .friendRequestButton,
+html:root body .friendRequestButton {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .friendRequestButton:hover {
+  color: var(--hx-text) !important;
+}
+
+html:root body .requestsNumber {
+  background: #ffffff !important;
+  color: #105feb !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+html:root body .searchIconButton,
+html:root body .TabSearchButton {
+  color: var(--hx-text-muted) !important;
+  border-radius: var(--hx-radius-xs);
+}
+
+html:root body .searchIconButton:hover,
+html:root body .TabSearchButton:hover {
+  background: var(--hx-glass) !important;
+  color: var(--hx-text) !important;
+}
+
+/* Friend rows. */
+html:root body .friend,
+html:root body .quickAccessFriend {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft);
+}
+
+html:root body .friend:hover,
+html:root body .quickAccessFriend:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 2px 0 0 #ffffff;
+}
+
+html:root body .friend.Selected,
+html:root body .friend.selected {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 2px 0 0 #ffffff;
+}
+
+html:root body .friendGroup,
+html:root body .friendCategoryContainer {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+html:root body .statusAndName,
+html:root body .friend .label,
+html:root body .friend .name {
+  color: var(--hx-text);
+}
+
+html:root body .friend .playerName,
+html:root body .favoriteElement .playerName {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .friend.offline .playerName,
+html:root body .friend.offline .name {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .friend .gameName,
+html:root body .friend .richPresenceLabel,
+html:root body .friend .clanName {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .friend .richPresenceLabel.online,
+html:root body .friend .gameName.online {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .favoriteElement,
+html:root body .favoriteElement.Panel {
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--hx-radius-sm);
+}
+
+html:root body .favoriteElement:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+html:root body .FavoriteFriend_GameIcon {
+  background: var(--hx-field) !important;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+html:root body .friendListFooter,
+html:root body .friendListFooter.Panel {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .groupName,
+html:root body .groupName.Panel,
+html:root body .gameGroupContainer {
+  color: var(--hx-text) !important;
+}
+
+html:root body .groupCount,
+html:root body .groupChatSectionTitle,
+html:root body .chatSectionTitle,
+html:root body .friendsListSectionTitle {
+  color: var(--hx-text-muted) !important;
+  background: transparent !important;
+}
+
+html:root body .groupName:hover,
+html:root body .gameGroupContainer:hover {
+  color: #ffffff !important;
+}
+
+/* Search fields. */
+html:root body .socialTabSearchContainer input,
+html:root body .friendListHeaderContainer input,
+html:root body .friendlist input {
+  background: var(--hx-field);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--hx-radius-pill);
+  color: var(--hx-text);
+}
+
+html:root body .socialTabSearchContainer input:focus-visible,
+html:root body .friendListHeaderContainer input:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+/* Chat room list. */
+html:root body .ChatRoomList,
+html:root body .chatRoomListContainer,
+html:root body .ChatRoomListContainerParent {
+  background: rgba(3, 20, 58, 0.4);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+html:root body .ChatRoomListItem,
+html:root body .ChatRoomListGroupItem,
+html:root body .chatRoomListGroupItem {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .ChatRoomListItem:hover,
+html:root body .ChatRoomListGroupItem:hover {
+  background: var(--hx-glass) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body .ChatRoomListItem.Active,
+html:root body .ChatRoomListGroupItem.Active,
+html:root body .chatRoomGroupActiveChat {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 2px 0 0 #ffffff;
+}
+
+html:root body .chatRoomName {
+  color: var(--hx-text-soft) !important;
+  font-weight: 600;
+}
+
+html:root body .chatRoomTextChannelUnreadNumber,
+html:root body .chatTabUnreadBadge,
+html:root body .chatUnreadCircle {
+  background: #ffffff;
+  color: #105feb;
+  border-radius: var(--hx-radius-pill);
+  font-weight: 800;
+}
+
+html:root body .ChatRoomGroupAvatar {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+}
+
+html:root body .ChatRoomGroupAvatar_initials {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Chat tabs. */
+html:root body .ChatTabs,
+html:root body .chatTabList,
+html:root body .ChatTabSetContainer,
+html:root body .ChatTabs.titleBarContainer {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html:root body .TitleBar.title-area,
+html:root body .titleBarContainer {
+  background: transparent !important;
+  border-bottom: 0;
+}
+
+html:root body .ChatTab,
+html:root body .chatTab {
+  border-radius: var(--hx-radius-xs) var(--hx-radius-xs) 0 0;
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .ChatTab:hover,
+html:root body .chatTab:hover {
+  color: var(--hx-text) !important;
+  background: var(--hx-glass) !important;
+}
+
+html:root body .ChatTab.Active,
+html:root body .ChatTab.Focused,
+html:root body .chatTab.Active,
+html:root body .chatTab.Focused {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)) !important;
+  color: var(--hx-text) !important;
+  box-shadow: inset 0 -2px 0 #ffffff;
+}
+
+html:root body .ChatTab .chatTabName,
+html:root body .chatTabName {
+  color: inherit !important;
+}
+
+html:root body .chatTabClose:hover {
+  background: rgba(255, 120, 120, 0.26);
+  border-radius: var(--hx-radius-xs);
+}
+
+/* Conversation surface: deep-blue glass. */
+html:root body .chatWindow,
+html:root body .ChatRoomGroup_WindowContent,
+html:root body .chatStack {
+  background: transparent;
+}
+
+html:root body .chatHistory,
+html:root body .chatHistoryScroll,
+html:root body .ChatHistoryContainer,
+html:root body .chatHistoryAndMembers,
+html:root body .ChatRoomGroupDialog_history {
+  background:
+    radial-gradient(600px 280px at 50% -10%, rgba(255, 255, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  color: var(--hx-text-soft);
+}
+
+html:root body .ChatMessageBlock {
+  border-radius: var(--hx-radius-xs);
+  padding: 3px 8px;
+}
+
+html:root body .ChatMessageBlock:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.7);
+}
+
+html:root body .ChatMessageBlock .speaker .name,
+html:root body .ChatSpeaker .name,
+html:root body .ChatRoomSpeaker .name,
+html:root body .speaker.online .name {
+  color: var(--hx-text) !important;
+  font-weight: 800;
+}
+
+html:root body .ChatMessageBlock .msg,
+html:root body .ChatMessageBlock .MessageText,
+html:root body .ChatMessageBlock .message,
+html:root body .ChatMessageBlock .msgText,
+html:root body .msgText,
+html:root body .msgText > div {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .ChatMessageBlock a {
+  color: var(--hx-link) !important;
+}
+
+html:root body .ChatMessageBlock a:hover {
+  color: #ffffff !important;
+}
+
+html:root body .ChatMessageDeleted,
+html:root body .ChatMessageBlock .deleted {
+  color: var(--hx-text-dim) !important;
+  font-style: italic;
+}
+
+html:root body .speakerTimeStamp,
+html:root body .FriendChatTimeStamp,
+html:root body .chatTimestamp,
+html:root body .msg.timeDivision,
+html:root body .timeDivision,
+html:root body .nameWidthLabel,
+html:root body .speakerLabelWidthContainer {
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .timeDivision {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html:root body .ChatMessageInvite,
+html:root body .ChatMessageOpenGraph,
+html:root body .ChatMessageOpenGraph_Body,
+html:root body .ChatMessageTradeOffer {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text-soft);
+}
+
+html:root body .ChatMessageInvite .msgText,
+html:root body .ChatMessageOpenGraph .msgText,
+html:root body .inviteLabel,
+html:root body .gameInviteDismissed,
+html:root body .gameInviteDismissed .msgText,
+html:root body .chatInvite .inviteLabel,
+html:root body .rightInviteContainer .inviteLabel {
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .gameInviteDismissed {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: var(--hx-radius-xs);
+}
+
+html:root body .chatInvite .inviteLabel,
+html:root body .rightInviteContainer .inviteLabel {
+  color: var(--hx-text) !important;
+}
+
+/* Invite / open-graph primary buttons: milk-white, #105FEB label. */
+html:root body .ChatMessageInvite button,
+html:root body .ChatMessageOpenGraph button,
+html:root body .chatInvite button,
+html:root body .chatInvite .DialogButton,
+html:root body .ChatMessageInvite .DialogButton.Primary,
+html:root body .ChatMessageOpenGraph .DialogButton.Primary {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  background-image: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: var(--hx-radius-sm);
+  color: #105feb !important;
+}
+
+html:root body .ChatMessageInvite button:hover,
+html:root body .ChatMessageOpenGraph button:hover {
+  filter: brightness(1.04);
+}
+
+html:root body .inviteAnotherFriendButton,
+html:root body .inviteAnotherFriendButton.Panel {
+  background: linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text-muted) !important;
+}
+
+html:root body .inviteAnotherFriendButton:hover {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body .LoadingOlderMessages,
+html:root body .LoadingOlderMessages span {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Reactions. */
+html:root body .reaction,
+html:root body .reactions,
+html:root body .ChatMessageReaction,
+html:root body .messageReaction,
+html:root body .reactionButton {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-pill) !important;
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .reaction:hover,
+html:root body .ChatMessageReaction:hover,
+html:root body .reactionButton:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+html:root body .reaction.selected,
+html:root body .ChatMessageReaction.selected,
+html:root body .reactionButton.selected,
+html:root body .reaction.Reacted {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: #ffffff !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body .reactionCount,
+html:root body .reaction .count {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Composer. */
+html:root body .chatEntry.Panel {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--hx-radius) var(--hx-radius) 0 0;
+  padding: 10px 12px 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 -18px 40px -30px var(--hx-shadow-deep);
+}
+
+html:root body .chatEntryControls,
+html:root body .chatEntryActionsContainer,
+html:root body .chatEntryActionsGroup {
+  background: transparent !important;
+  border: 0;
+}
+
+html:root body .chatTextarea,
+html:root body .chatEntry textarea {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+  caret-color: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(2, 12, 36, 0.4);
+  padding: 10px 12px;
+}
+
+html:root body .chatTextarea:focus,
+html:root body .chatTextarea:focus-visible,
+html:root body .chatEntry textarea:focus {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(2, 12, 36, 0.4),
+    0 0 0 4px rgba(255, 255, 255, 0.18) !important;
+  outline: none !important;
+}
+
+html:root body .chatTextarea::placeholder,
+html:root body .chatEntry textarea::placeholder {
+  color: var(--hx-text-dim) !important;
+  opacity: 1;
+}
+
+html:root body .chatEntryActionsContainer button,
+html:root body .chatEntryActionsGroup button,
+html:root body .chatEntry .chatSubmitButton {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: var(--hx-radius-sm) !important;
+  color: var(--hx-text-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html:root body .chatEntryActionsContainer button:hover,
+html:root body .chatEntryActionsGroup button:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  color: var(--hx-text) !important;
+}
+
+html:root body .chatEntry .chatSubmitButton {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  color: #105feb !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 20px -10px var(--hx-shadow-deep) !important;
+}
+
+html:root body .chatEntry .chatSubmitButton:hover {
+  filter: brightness(1.02);
+}
+
+html:root body .chatEntry .chatSubmitButton.disabled,
+html:root body .chatEntry .chatSubmitButton[disabled] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: var(--hx-text-dim) !important;
+  box-shadow: none !important;
+  opacity: 0.7;
+}
+
+html:root body .chatFileUploadPreview,
+html:root body .chatFileUploadProgressContainer {
+  background: var(--hx-field) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text-soft);
+}
+
+html:root body .chatFileUploadProgressBarContainer {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+html:root body .chatFileUploadProgressBar {
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.72)) !important;
+}
+
+html:root body .chatRoomMembers,
+html:root body .chatRoomVoiceList,
+html:root body .activeVoiceChat {
+  background: rgba(3, 20, 58, 0.4) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--hx-text-soft);
+}
+
+html:root body .activeVoiceHeader,
+html:root body .voiceRoomDragBar {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Emoji / attachment pickers. */
+html:root body .emoticonPicker,
+html:root body .emoticon_picker,
+html:root body .emojiPicker,
+html:root body .EmoticonPicker,
+html:root body .emoticonPickerContainer,
+html:root body .emojiPickerContainer,
+html:root body .emoticonCategory,
+html:root body .emojiCategory {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text-soft) !important;
+  box-shadow: 0 24px 60px var(--hx-shadow-deep);
+}
+
+html:root body .emoticonPicker .emoticon:hover,
+html:root body .emojiPicker .emoji:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+html:root body .emoticonPicker .emoticonCategoryHeader,
+html:root body .emojiCategoryHeader {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Chat context menus. */
+html:root body .friendsui-container .ContextMenuPopupBody,
+html:root body .friendsui-container .contextMenu,
+html:root body .friendsui-container .PopupMenuBody,
+html:root body .friendsui-container .menu,
+html:root body .ContextMenuPopupBody,
+html:root body .contextMenu {
+  background:
+    linear-gradient(180deg, rgba(8, 58, 128, 0.95), rgba(6, 44, 104, 0.97)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+  box-shadow: 0 24px 60px var(--hx-shadow-deep);
+}
+
+html:root body .friendsui-container .contextMenuItem,
+html:root body .friendsui-container .menuItem,
+html:root body .contextMenuItem {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft) !important;
+}
+
+html:root body .friendsui-container .contextMenuItem:hover,
+html:root body .friendsui-container .menuItem:hover,
+html:root body .contextMenuItem:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: var(--hx-text) !important;
+}
+
+/* Friends scrollbars & focus. */
+html:root body .friendsui-container ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+html:root body .friendsui-container ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+html:root body .chatTextarea:focus-visible,
+html:root body .chatSubmitButton:focus-visible,
+html:root body .friend:focus-visible,
+html:root body .ChatTab:focus-visible,
+html:root body .title-area-icon:focus-visible,
+html:root body .friendTab:focus-visible,
+html:root body .favoriteElement:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(16, 95, 235, 0.5);
+}
+
+/* ============================================================================
+   11. STORE & COMMUNITY (webkit.css surfaces, `html:root body` specificity)
+   ============================================================================ */
+
+/* webkit.css declares its `--hx-webkit-*` tokens on `html body` (not `:root`),
+   so the root-level override never reaches `<body>`. Re-declare them here on
+   `html:root body` to outrank the base file regardless of load order. */
+html:root body {
+  --hx-webkit-line: rgba(255, 255, 255, 0.22);
+  --hx-webkit-panel: rgba(9, 54, 150, 0.62);
+  --hx-webkit-field: rgba(8, 58, 128, 0.85);
+  --hx-webkit-text: #f7f9ff;
+  --hx-webkit-soft: #cedaf1;
+  --hx-webkit-muted: #bbcbeb;
+}
+
+/* Blue horizon: the identity blue owns the entry point, then the page deepens to
+   ink-blue so store art and Steam's own chrome stop fighting a flat blue slab.
+   The stops are absolute lengths with `no-repeat` on purpose: a percentage gradient
+   on a propagated body background is sized to the viewport and tiles once per screen,
+   which re-lit the page bright blue every ~718px (measured: rgb(23,80,191) at 1000px
+   below a footer that sat on rgb(14,49,117)). The flat base colour carries everything
+   past the gradient. */
+html:root body,
+html:root body.responsive_page,
+html:root body.chromeless,
+html:root body.headerOverride {
+  background-color: #061a44 !important;
+  background-image:
+    radial-gradient(900px 420px at 20% -10%, rgba(255, 255, 255, 0.12), transparent 65%),
+    linear-gradient(
+      180deg,
+      #105feb 0,
+      #0c46b8 460px,
+      #08286e 1400px,
+      #061a44 3200px
+    ) !important;
+  background-repeat: no-repeat !important;
+  color: #f2f6ff !important;
+  scrollbar-color: rgba(255, 255, 255, 0.5) rgba(3, 20, 58, 0.4);
+}
+
+/* 4.8:1 on the brightest stop (#105FEB), higher once the page deepens. */
+html:root body a {
+  color: #e9f0ff;
+}
+
+html:root body a:hover {
+  color: #ffffff;
+}
+
+/* Store top bar. There is no #global_header on the SteamUI store; the visible bar is
+   the single [role="navigation"] element, and neither sheet styled it, so it rendered
+   as a slate band that belonged to neither palette. Measured: exactly 1 match. */
+html:root body [role="navigation"] {
+  background: rgba(6, 24, 62, 0.72) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  html:root body [role="navigation"] {
+    backdrop-filter: blur(16px) saturate(120%);
+  }
+}
+
+html:root body [role="navigation"] a,
+html:root body [role="navigation"] button {
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Shelf modules. `[id^="module_"]` is stable on the store front page (4 shelves
+   measured: discounts_and_events, recommender, deep_dive, community_recommendations). */
+html:root body [id^="module_"] {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html:root body .responsive_page_frame,
+html:root body .responsive_page_content,
+html:root body .responsive_page_template_content,
+html:root body .home_page_body_ctn,
+html:root body .main_content_ctn,
+html:root body .page_content,
+html:root body .home_page_content,
+html:root body .game_page_background,
+html:root body .game_page_background_image,
+html:root body .apphub_HomeHeaderContent,
+html:root body .apphub_content,
+html:root body .profile_page,
+html:root body .profile_content,
+html:root body .profile_header,
+html:root body .profile_header_content,
+html:root body .profile_customization,
+html:root body .profile_summary,
+html:root body .profile_rightcol,
+html:root body .profile_leftcol,
+html:root body .profile_item_links,
+html:root body .workshopBrowseItems,
+html:root body .groupHome,
+html:root body .group_content,
+html:root body .cart_area,
+html:root body .checkout_content {
+  background-color: transparent !important;
+}
+
+html:root body .responsive_page_frame {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 240px) !important;
+}
+
+html:root body .home_page_body_ctn {
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Store shelf headers. */
+html:root body .home_cluster_ctn .cluster_header,
+html:root body .home_pagecontent_ctn .section_title,
+html:root body .home_title,
+html:root body .main_content_ctn h2,
+html:root body .home_page_content .home_page_section_title,
+html:root body .home_page_body_ctn .section_title,
+html:root body .cluster_header,
+html:root body .game_area_description h2,
+html:root body .game_area_purchase_game h2,
+html:root body .apphub_AppName {
+  color: var(--hx-webkit-text) !important;
+  font-family: var(--hx-font-display, "Montserrat", "Motiva Sans", sans-serif) !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+html:root body .home_page_content .home_page_section_title,
+html:root body .cluster_header,
+html:root body .home_cluster_ctn .cluster_header,
+html:root body .home_title {
+  color: #ffffff !important;
+}
+
+html:root body .home_title_ctn,
+html:root body .section_title_ctn {
+  border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Capsules. `.store_capsule` no longer exists on the SteamUI store (0 matches); the
+   front page uses `.store_main_capsule` (12) and 219 `a[data-ds-appid]` tiles. */
+html:root body .store_main_capsule,
+html:root body a[data-ds-appid],
+html:root body .carousel_container .capsule {
+  border-radius: var(--hx-radius-sm, 12px);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 10px 26px var(--hx-shadow);
+  transition: box-shadow 200ms ease;
+}
+
+html:root body .store_main_capsule:hover,
+html:root body a[data-ds-appid]:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 16px 36px var(--hx-shadow-deep);
+}
+
+/* Store hover card. `.game_hover_box` renders Steam's slate grey rgb(52,67,82) with
+   square corners - the same defect the library's `.AppPortraitHover` had. Measured on
+   the live store, not guessed. */
+html:root body .game_hover_box,
+html:root body .hover_box {
+  background: rgba(8, 32, 86, 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 12px !important;
+  color: #eef3ff !important;
+  box-shadow: 0 18px 40px -18px var(--hx-shadow-deep) !important;
+}
+
+/* Steam sets its own greys inside the card; inherit the card colour instead. */
+html:root body .game_hover_box * {
+  color: inherit !important;
+}
+
+/* "See More" and friends. Steam paints these as a light grey pill (#ccc) and the
+   theme's link colour landed on top of it: measured rgb(233,240,255) on
+   rgb(204,204,204). Rebuilt as glass so the label is legible. */
+html:root body a[href*="/specials"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+}
+
+html:root body a[href*="/specials"]:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Buttons. Green purchase actions harmonised; blue actions become milk-white.
+   `.btn_add_to_cart_steamui` is gone from the SteamUI store (0 matches); the live
+   purchase buttons are `.btn_green_steamui` (5) and `.btn_blue_steamui` (7). */
+html:root body .btn_green_steamui {
+  background: linear-gradient(180deg, #269d69 0%, #1b8259 58%, #167a50 100%) !important;
+  color: #ffffff !important;
+  border-radius: var(--hx-radius-sm, 12px);
+  text-shadow: none !important;
+}
+
+html:root body .btn_green_steamui:hover {
+  filter: brightness(1.06);
+}
+
+html:root body .btn_blue_steamui,
+html:root body .btnv6_blue_hoverfade.btn_medium,
+html:root body .btnv6_blue_hoverfade.btn_small,
+html:root body .checkout_button,
+html:root body .cart_checkout_button {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 10px !important;
+  color: #105feb !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 24px -12px var(--hx-shadow-deep) !important;
+}
+
+html:root body .btn_blue_steamui:hover,
+html:root body .btnv6_blue_hoverfade:hover {
+  filter: brightness(0.98);
+}
+
+html:root body .btn_grey_white_innerfade,
+html:root body .btnv6_white_transparent,
+html:root body .btn_medium,
+html:root body .btn_grey_black,
+html:root body .btn_grey_steamui {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 10px !important;
+  color: var(--hx-webkit-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+html:root body .btn_grey_white_innerfade:hover,
+html:root body .btnv6_white_transparent:hover,
+html:root body .btn_medium:hover,
+html:root body .btn_grey_black:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Forms. */
+html:root body input[type="text"],
+html:root body input[type="search"],
+html:root body input[type="email"],
+html:root body input[type="password"],
+html:root body textarea,
+html:root body select {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: var(--hx-radius-sm, 12px);
+  color: #ffffff !important;
+}
+
+html:root body input:focus,
+html:root body textarea:focus,
+html:root body select:focus {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+  /* The previous rule set `outline: none`, leaving only a 4px rgba(255,255,255,.18)
+     halo as the focus cue. Keep the halo, restore a real ring. */
+  outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+  outline-offset: 2px;
+}
+
+/* No focus rule existed for any store button or tile. */
+html:root body .btn_green_steamui:focus-visible,
+html:root body .btn_blue_steamui:focus-visible,
+html:root body .btnv6_white_transparent:focus-visible,
+html:root body .btn_medium:focus-visible,
+html:root body .game_purchase_action_bg:focus-visible,
+html:root body a[data-ds-appid]:focus-visible,
+html:root body .store_main_capsule:focus-visible,
+html:root body form[role="search"] button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(16, 95, 235, 0.45);
+}
+
+/* Purchase plates and long-form copy. */
+html:root body .game_area_purchase_game,
+html:root body .game_area_purchase_game_wrapper,
+html:root body .game_area_purchase_platform,
+html:root body .game_purchase_area_friends_widget,
+html:root body .game_area_sys_req,
+html:root body .game_area_metascore,
+html:root body .game_area_highlight,
+html:root body .game_area_dlc_row,
+html:root body .game_area_description,
+html:root body .game_area_details_specs,
+html:root body .game_page_autocollapse_ctn,
+html:root body .apphub_Card,
+html:root body .apphub_CardContentMain,
+html:root body .workshopItem,
+html:root body .commentthread_comment,
+html:root body .commentthread_comment_container,
+html:root body .groupHomeHeader,
+html:root body .group_tab_content,
+html:root body .cart_item,
+html:root body .cart_table,
+html:root body .checkout_tab,
+html:root body .checkout_content_box {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+  color: var(--hx-webkit-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html:root body .game_area_purchase_game:hover,
+html:root body .apphub_Card:hover,
+html:root body .workshopItem:hover,
+html:root body .commentthread_comment:hover {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+html:root body .game_area_purchase_game h1,
+html:root body .game_area_purchase_game h2,
+html:root body .game_area_purchase_game h3,
+html:root body .game_area_description h1,
+html:root body .game_area_description h2,
+html:root body .game_area_description h3,
+html:root body .game_area_description p,
+html:root body .game_area_description li,
+html:root body .game_area_sys_req li,
+html:root body .game_area_sys_req strong,
+html:root body .apphub_CardContentTitle,
+html:root body .apphub_CardTextContent,
+html:root body .workshopItemTitle,
+html:root body .workshopItemShortDesc,
+html:root body .commentthread_comment_text,
+html:root body .commentthread_comment_author,
+html:root body .cart_item_desc,
+html:root body .cart_item_price {
+  color: var(--hx-webkit-soft) !important;
+}
+
+html:root body .game_area_description h1,
+html:root body .game_area_description h2,
+html:root body .game_area_description h3,
+html:root body .apphub_CardContentTitle,
+html:root body .workshopItemTitle,
+html:root body .commentthread_comment_author a,
+html:root body .cart_item_name {
+  color: var(--hx-webkit-text) !important;
+}
+
+html:root body .game_area_description a,
+html:root body .apphub_CardTextContent a,
+html:root body .commentthread_comment_text a,
+html:root body .workshopItemShortDesc a {
+  color: #aec9ff !important;
+}
+
+/* Prices keep their semantic green/red; plate + type change. */
+html:root body .game_area_purchase_game .game_purchase_price,
+html:root body .game_area_purchase_game .discount_final_price,
+html:root body .game_area_purchase_game .game_purchase_action,
+html:root body .game_area_purchase_game .game_purchase_action_bg,
+html:root body .cart_item_price .price {
+  color: var(--hx-webkit-text) !important;
+}
+
+html:root body .game_purchase_action_bg,
+html:root body .game_purchase_action {
+  background-color: transparent !important;
+  border: 0 !important;
+}
+
+/* Community profile surfaces. */
+html:root body .profile_header {
+  border-bottom: 1px solid var(--hx-webkit-line) !important;
+}
+
+html:root body .profile_summary,
+html:root body .profile_customization,
+html:root body .profile_item_links,
+html:root body .profile_rightcol .profile_box,
+html:root body .profile_leftcol .profile_box,
+html:root body .commentthread_comment_container,
+html:root body .commentthread_textarea,
+html:root body .groupHomeHeader {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+}
+
+html:root body .profile_summary .persona_name,
+html:root body .profile_summary .actual_persona_name,
+html:root body .profile_item_links a,
+html:root body .commentthread_comment_author a,
+html:root body .groupHomeHeader .groupTitle {
+  color: var(--hx-webkit-text) !important;
+}
+
+html:root body .profile_summary .header_content,
+html:root body .profile_summary .profile_summary_text,
+html:root body .commentthread_comment_text,
+html:root body .commentthread_comment_date {
+  color: var(--hx-webkit-soft) !important;
+}
+
+html:root body .commentthread_comment_date,
+html:root body .commentthread_comment_actions {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .commentthread_textarea textarea,
+html:root body .commentthread_comment_textarea {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 10px !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Community nav/tabs. The tab strips sat on the canvas (forced transparent), which
+   put `--hx-webkit-muted` text on the brightest blue. Give them the panel material
+   so the muted token keeps the ratio it was chosen for. */
+html:root body .apphub_sectionTabs,
+html:root body .profile_item_links,
+html:root body .game_page_links,
+html:root body .game_area_nav,
+html:root body .tab_area {
+  border: 1px solid var(--hx-webkit-line) !important;
+  background: var(--hx-webkit-panel) !important;
+  border-radius: 12px !important;
+}
+
+html:root body .apphub_sectionTabs a,
+html:root body .game_page_links a,
+html:root body .tab_area a {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .apphub_sectionTabs a:hover,
+html:root body .game_page_links a:hover,
+html:root body .tab_area a:hover,
+html:root body .apphub_sectionTabs a.active,
+html:root body .game_page_links a.active {
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Community home backdrop. `.apphub_background` is a full-page div (measured
+   2152x8729) carrying Steam's per-app store background image at opacity 1; it
+   covered the horizon and turned the page into one enormous blurred photo. It
+   wraps nine children, so `opacity` or `filter` would fade the page with it.
+   The scrim is an inset box-shadow instead - inner shadows paint above the
+   background but below the content - and the image itself is tinted with a
+   screen blend against a deep blue so it survives as atmosphere. Measured on
+   the live page after the change: rgb(29,58,114) with the cityscape still
+   readable as a silhouette. */
+html:root body .apphub_background {
+  background-color: #06225e !important;
+  background-blend-mode: screen !important;
+  box-shadow: inset 0 0 0 9999px rgba(8, 32, 90, 0.35) !important;
+}
+
+/* Community home panels. `.community_home_app_shortcuts` was Steam's
+   rgba(0,0,0,.4) slab and the only pure-black surface left on the page. */
+html:root body .community_home_app_shortcuts {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html:root body .community_home_title {
+  color: var(--hx-webkit-text) !important;
+  font-family: var(--hx-font-display, "Montserrat", "Motiva Sans", sans-serif) !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Steam renders the subtitle in Arial at rgb(144,153,161): 3.8:1 on the tinted
+   backdrop, and the only Arial string on the page. */
+html:root body .community_home_subtitle {
+  color: #f2f6ff !important;
+  font-family: var(--hx-font-display, "Montserrat", "Motiva Sans", sans-serif) !important;
+}
+
+html:root body .appHubShortcut {
+  color: var(--hx-webkit-text) !important;
+}
+
+html:root body .community_home_app_shortcuts_list_header {
+  color: var(--hx-webkit-muted) !important;
+}
+
+/* Profile surfaces still on Steam's rgba(0,0,0,.3). The profile panels stay
+   translucent on purpose: over a custom or animated profile background the glass
+   should pick up the user's art. */
+html:root body .recent_game,
+html:root body .profile_header_badge {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+}
+
+/* App hubs: Steam ships `.apphub_background` with the game's store-page artwork
+   (`background-attachment: fixed`, `size: cover`), but on these pages the element
+   measures 948x0 - zero height - so it paints nothing and the page is left with the
+   bare body field: a 948px column inside a 2165px viewport, i.e. ~60% flat blue in the
+   first viewport (measured field rgb(20,75,181) at y=440).
+
+   `body.apphub_blue` is the app-hub-only marker (community home is plain
+   `responsive_page`, measured), and here the element has 0 children, so turning it
+   into the full-bleed backdrop it was drawn for cannot move or fade any content: a
+   negative z-index paints it above the canvas but behind every in-flow element. The
+   tint from the community pass (screen + #06225e + inset scrim) then applies unchanged,
+   which is the approved "tint into blue atmosphere" treatment. */
+html:root body.apphub_blue .apphub_background {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+}
+
+/* Community app hub. Measured on /app/1091500: `.apphub_StoreInfoHeader` is
+   rgba(0,0,0,.8) and `.apphub_HeaderBottom` is rgba(0,0,0,.4) - pure-black slabs.
+   A full scan of the page found no other visible neutral-dark surface (the third
+   hit, `.responsive_page_content_overlay`, is Steam's modal scrim and is left alone).
+
+   The mid-blue glass (`--hx-webkit-panel`, rgba(9,54,150,.62)) is deliberately
+   near the field colour, which works once the horizon has deepened. On the app hub
+   these two slabs sit in the bright entry zone (measured field rgb(20,75,181) at
+   y=440) and the panel composited to rgb(20,68,163) - a 1.1:1 step, i.e. an
+   invisible panel. They take the deeper field glass instead (measured
+   rgb(19,63,134) / rgb(20,65,138) over the same field). */
+html:root body .apphub_StoreInfoHeader,
+html:root body .apphub_HeaderBottom {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+}
+
+/* Only the three measured dark text holders need repainting: `.apphub_StoreAppText`
+   (the blurb, rgb(140,139,138)), `.apphub_friends_who_played_recently_title`
+   (rgb(143,152,160)) and `.apphub_Stats` (rgb(67,67,68)). The pipe separators inside
+   `.apphub_Stats` inherit that grey, so they follow along. No wildcard: `.apphub_NumInApp`
+   declares Steam's in-game green rgb(124,197,63) itself, and `.apphub_Chat` /
+   `.statsselect` declare white - all three keep their own colour. `.apphub_StoreAppName`
+   and `.apphub_headerName` do not exist (0 matches) and were dropped. */
+html:root body .apphub_StoreAppText,
+html:root body .apphub_friends_who_played_recently_title,
+html:root body .apphub_HeaderBottom .apphub_Stats {
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Card metadata still carries Steam's own greys on the app hub (measured on
+   /app/1091500): news date rgb(115,114,113), author name rgb(137,137,137) /
+   rgb(99,99,99), discussion date rgb(92,91,91), discussion type rgb(99,99,99),
+   guide blurb rgb(140,139,138), "more" link rgb(85,84,84), review card
+   `.title`/`.hours` rgb(214,215,216) and the module-classed heading
+   `EventEditorTextTitle` rgb(167,174,180). All of them are unreadable on the blue
+   glass and none carries meaning that has to survive, so they take the theme ink.
+   Card titles are deliberately absent: `.apphub_CardContentNewsTitle`,
+   `.apphub_CardContentDiscussionTitle`, `.apphub_CardContentTitle` and
+   `.apphub_CardContentType` already resolve to #f7f9ff. */
+html:root body [class*="EventEditorTextTitle"],
+html:root body .apphub_CardContentNewsDate,
+html:root body .apphub_CardContentAuthorName,
+html:root body .apphub_CardContentDiscussionDate,
+html:root body .apphub_CardContentDiscussionType,
+html:root body .apphub_CardContentMoreLink,
+html:root body .apphub_Card .title {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .apphub_CardContentGuideDesc,
+html:root body .apphub_Card .hours {
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Legacy community surfaces (`body.headerOverride.chromeless`) - the Workshop
+   landing page and its relatives. Measured on /workshop/: `.browseApps` is Steam's
+   slate rgb(38,64,85) 950x490, its title bar `.browseAppsTitleContainer` is
+   rgba(0,0,0,.6), and `.primary_panel` ("About the Workshop") is solid rgb(4,5,8).
+   None of them were covered by any earlier rule, so the page read as an unthemed
+   island on the blue field.
+
+   The body fix in the canvas rule matters just as much: `body.chromeless` /
+   `body.headerOverride` only matched the later section-12 declaration
+   (`background-color: #0a45b8`), so past the horizon's 3200px the gradient went
+   transparent onto bright #0a45b8 instead of the #061a44 base - on an 8941px page
+   that is a large bright band. */
+html:root body .browseApps,
+html:root body .primary_panel {
+  background: var(--hx-webkit-panel) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  border-radius: 12px !important;
+}
+
+html:root body .browseAppsTitleContainer {
+  background: var(--hx-webkit-field) !important;
+  border-bottom: 1px solid var(--hx-webkit-line) !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Legacy greys measured on /workshop/: sort heading rgb(151,151,151), item counts
+   rgb(153,161,168), disabled pager rgb(112,112,112), app counts rgb(150,150,150),
+   panel heading rgb(143,152,160), body copy rgb(191,195,199). */
+html:root body .workshopAppsSortTitle,
+html:root body .appNumItems,
+html:root body .rightSectionTopTitle,
+html:root body .pagebtn.disabled,
+html:root body .mainSectionHeader {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .primary_panel,
+html:root body .primary_panel p,
+html:root body .primary_panel li,
+html:root body .primary_panel .bb_paragraph {
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Workshop pager. Measured: `.workshop_apps_paging` inherits Steam's legacy grey
+   rgb(153,161,168), and `.workshop_apps_paging_pagelink.active` is painted
+   rgb(0,0,0) on its dark chip - the current page number, "1", is effectively
+   invisible on the blue glass. The selected page becomes a frost chip with
+   deep-navy bold text so the state reads as filled + heavier weight, not colour
+   alone (the other links stay white). */
+html:root body .workshop_apps_paging {
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .workshop_apps_paging_pagelink {
+  color: #eef4ff !important;
+}
+
+html:root body .workshop_apps_paging_pagelink.active {
+  background: #eaf1ff !important;
+  color: #08305e !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+  padding: 0 7px !important;
+}
+
+/* Tables. */
+html:root body .game_area_sys_req table,
+html:root body .game_area_sys_req td,
+html:root body .game_area_sys_req th,
+html:root body .game_area_details_specs td,
+html:root body .game_area_details_specs th,
+html:root body .cart_table td,
+html:root body .cart_table th {
+  border-color: var(--hx-webkit-line) !important;
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Footer. `.footer` / `.footer_content` / `.legal` / `.smallprint` / `.copyright`
+   do not exist on the SteamUI store (0 matches); the real element is `#footer`,
+   which kept Steam's own rgba(15,25,36,.9) and read as a near-black seam under the
+   blue field. Measured: exactly 1 match. */
+html:root body #footer {
+  background: rgba(4, 16, 44, 0.55) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body .responsive_page_menu_ctn {
+  background: transparent !important;
+  color: var(--hx-webkit-muted) !important;
+}
+
+html:root body #footer a {
+  color: var(--hx-webkit-soft) !important;
+}
+
+/* Steam ships #footerText at rgb(83,119,147) - 3.8:1 on the footer glass, and it
+   is the copyright line, so it has to stay readable. Measured on the community
+   profile footer before the change. */
+html:root body #footerText {
+  color: var(--hx-webkit-muted) !important;
+}
+
+/* Store header controls. Only `form[role="search"]` matches on the SteamUI store
+   (1 form, 2 inputs, 1 button, measured); `#store_search`, `.searchbar`,
+   `.search_area` and `.store_search` are all gone (0 matches each). */
+html:root body form[role="search"] button {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 8px !important;
+  color: #105feb !important;
+}
+
+html:root body form[role="search"] input {
+  background: var(--hx-webkit-field) !important;
+  border: 1px solid var(--hx-webkit-line) !important;
+  color: var(--hx-webkit-text) !important;
+}
+
+html:root body form[role="search"] {
+  background: transparent !important;
+}
+
+html:root body form[role="search"] input::placeholder {
+  color: var(--hx-webkit-muted) !important;
+  opacity: 1;
+}
+
+html:root body a[href*="/cart/"],
+html:root body a[href*="/cart?"] {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border-radius: 8px !important;
+  color: #105feb !important;
+}
+
+html:root body a[href*="/wishlist/"],
+html:root body a[href*="/wishlist?"] {
+  color: var(--hx-webkit-text) !important;
+}
+
+/* Webkit scrollbars. */
+html:root body ::-webkit-scrollbar-track {
+  background: rgba(3, 20, 58, 0.4);
+}
+
+html:root body ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  border: 2px solid rgba(3, 20, 58, 0.4);
+}
+
+html:root body ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+/* ============================================================================
+   12. BIG PICTURE / QUICK ACCESS (bigpicture.custom.css surfaces)
+   ============================================================================ */
+
+html:root body,
+html:root body .gamepadui_interface,
+html:root body .gamepadui_BasicUI,
+html:root body .gamepadui_BasicHome,
+html:root body .gamepadui_BasicHome_Background,
+html:root body .MainMenu,
+html:root body .MainMenu_Background,
+html:root body .quickaccessmenu,
+html:root body .QuickAccessMenu,
+html:root body .gamepadui_Footer,
+html:root body .gamepadui_Footer_Content {
+  background-color: #0a45b8 !important;
+  color: #ffffff;
+}
+
+html:root body .gamepadui_BasicHome_Background,
+html:root body .MainMenu_Background {
+  background:
+    radial-gradient(900px 520px at 16% -12%, rgba(255, 255, 255, 0.2), transparent 64%),
+    radial-gradient(700px 460px at 92% 4%, rgba(255, 255, 255, 0.1), transparent 62%),
+    linear-gradient(180deg, #105feb, #0a45b8) !important;
+}
+
+html:root body .MainMenu_List,
+html:root body .MainMenu_Item,
+html:root body .quickaccessmenu .Panel,
+html:root body .quickaccessmenu_Panel,
+html:root body .QuickAccessMenu .Panel,
+html:root body .gamepadui_Panel,
+html:root body .gamepadui_Card,
+html:root body .gamepadui_Dialog,
+html:root body .gamepadui_Modal,
+html:root body .gamepadui_Content {
+  background:
+    linear-gradient(180deg, rgba(14, 68, 178, 0.68), rgba(9, 50, 142, 0.74)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 16px;
+  color: var(--hx-bp-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 60px -30px var(--hx-shadow-deep);
+}
+
+html:root body .gamepadui_Title,
+html:root body .MainMenu_Title,
+html:root body .quickaccessmenu_Title,
+html:root body .gamepadui_SectionHeader,
+html:root body .gamepadui_Label {
+  color: var(--hx-bp-text) !important;
+}
+
+html:root body .gamepadui_LabelSecondary,
+html:root body .gamepadui_Description,
+html:root body .gamepadui_BodyText {
+  color: var(--hx-bp-muted) !important;
+}
+
+html:root body .gamepadui_Button,
+html:root body .gamepadui_Focusable,
+html:root body .gamepadui_ButtonPrimary {
+  border-radius: 12px;
+  color: var(--hx-bp-text);
+}
+
+html:root body .gamepadui_ButtonPrimary,
+html:root body .gamepadui_Button.Primary,
+html:root body .DialogButton.Primary {
+  background: linear-gradient(180deg, #ffffff, #f7f9ff) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: #105feb !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 26px -12px var(--hx-shadow-deep) !important;
+}
+
+html:root body .gamepadui_Button:not(.gamepadui_ButtonPrimary):hover,
+html:root body .gamepadui_Focusable:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+html:root body .gamepadui_ProgressBar,
+html:root body .gamepadui_ProgressBar_Fill {
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.72)) !important;
+  border-radius: 999px;
+}
+
+html:root body .gamepadui_Notification,
+html:root body .gamepadui_Toast {
+  background: rgba(7, 32, 88, 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 14px !important;
+  color: var(--hx-bp-text) !important;
+}
+
+/* Milk-white gamepad focus ring. */
+html:root body .gpfocus,
+html:root body .gpfocuswithin,
+html:root body .gamepadui_Focusable.gpfocus {
+  outline: 3px solid rgba(255, 255, 255, 0.95) !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(16, 95, 235, 0.35) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root body *,
+  html:root body *::before,
+  html:root body *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

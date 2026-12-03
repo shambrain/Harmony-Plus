@@ -15,23 +15,29 @@
   --hx-blue-line: rgba(16, 95, 235, 0.45);
 
   /* --- Surfaces --------------------------------------------------------- */
-  --hx-void: #060910;
-  --hx-bg: #080c15;
-  --hx-bg-2: #0b1120;
-  --hx-ink: #0e1526;
-  --hx-surface: rgba(20, 28, 46, 0.72);
-  --hx-surface-solid: #121a2c;
-  --hx-surface-raised: rgba(29, 40, 64, 0.82);
-  --hx-surface-sunken: rgba(10, 15, 26, 0.72);
-  --hx-line: rgba(255, 255, 255, 0.08);
-  --hx-line-strong: rgba(255, 255, 255, 0.16);
-  --hx-sheen: rgba(255, 255, 255, 0.055);
+  --hx-void: #05080f;
+  --hx-bg: #070c17;
+  --hx-bg-2: #0a1222;
+  --hx-ink: #0d1729;
+  --hx-surface: rgba(18, 28, 48, 0.74);
+  --hx-surface-solid: #111c30;
+  --hx-surface-raised: rgba(27, 41, 68, 0.86);
+  --hx-surface-sunken: rgba(8, 13, 25, 0.76);
+  --hx-field: rgba(8, 14, 27, 0.82);
+  --hx-field-hover: rgba(14, 24, 44, 0.92);
+  --hx-glass: rgba(23, 36, 62, 0.52);
+  --hx-glass-strong: rgba(28, 44, 74, 0.72);
+  --hx-line: rgba(255, 255, 255, 0.085);
+  --hx-line-strong: rgba(255, 255, 255, 0.17);
+  --hx-sheen: rgba(255, 255, 255, 0.06);
+  --hx-blue-wash: rgba(16, 95, 235, 0.12);
 
   /* --- Ink -------------------------------------------------------------- */
   --hx-text: #f7f9ff;
-  --hx-text-soft: #c8d2e6;
-  --hx-text-muted: #8d9ab4;
-  --hx-text-dim: #6a7690;
+  --hx-text-soft: #d2dcf2;
+  --hx-text-muted: #9aa9c6;
+  --hx-text-dim: #7e8dab;
+  --hx-link: #79a6ff;
 
   /* --- Semantic (preserved) -------------------------------------------- */
   --hx-online: #5bd6a0;
@@ -201,6 +207,7 @@ body.DesktopUI::before {
 .SuperNavMenu._1gqEjB5QsKT_NftD1dEsdZ .MenuButton {
   color: #ffffff !important;
   background: linear-gradient(180deg, var(--hx-blue-hi), var(--hx-blue));
+  border-radius: var(--hx-radius-pill);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 6px 18px -6px rgba(16, 95, 235, 0.8);
@@ -211,26 +218,79 @@ body.DesktopUI::before {
   background: var(--hx-blue-hi) !important;
 }
 
-/* Original Harmony mark replaces the Steam glyph only; the button is intact. */
+/* Brand lockup. The blue rounded-square mark was painted on the saturated blue
+   title bar, so its plate disappeared and only the white glyph read - it looked
+   like a floating "n". The chrome uses a light-chip variant that separates from
+   the bar; the original blue mark stays for previews and light surfaces. */
 .SteamButton {
-  background: url("assets/logo-harmony.svg") left center / 18px 18px no-repeat;
+  background: url("assets/logo-harmony-chip.svg") left center / 22px 22px no-repeat;
+  padding-left: 28px;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--hx-text);
+  font-family: var(--hx-font-display, "Harmony Montserrat", "Motiva Sans", sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   border-radius: var(--hx-radius-pill);
+}
+
+.SteamButton:hover {
+  color: var(--hx-blue-hi);
 }
 
 .SteamButton svg.Logo {
   opacity: 0;
 }
 
-/* The native menu bar stays functional but recedes into the frame. */
+/* The native menu bar stays functional and legible. Dimming the whole bar to
+   0.66 composited it to Steam grey; use the theme ink instead. */
 .RootMenuBar {
-  opacity: 0.66;
+  opacity: 1;
+  color: var(--hx-text-soft);
   font-size: 11px;
   letter-spacing: 0.02em;
-  transition: opacity var(--hx-fast) var(--hx-ease);
+  transition: color var(--hx-fast) var(--hx-ease);
 }
 
 .RootMenuBar:hover {
-  opacity: 1;
+  color: var(--hx-text);
+}
+
+.RootMenuBar .MenuButton,
+.RootMenuBar .MenuWrapper {
+  color: inherit;
+}
+
+/* In-client window controls. Steam uses `.windowControlButton` /
+   `title-area-icon`, not `.TitleBarControls .Button`, so the theme's control
+   rule never matched and these kept Steam's grey. */
+.windowControlButton,
+.title-area-icon {
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-sm) !important;
+  transition:
+    color var(--hx-fast) var(--hx-ease),
+    background var(--hx-fast) var(--hx-ease);
+}
+
+.windowControlButton:hover,
+.title-area-icon:hover {
+  background: rgba(61, 124, 255, 0.26) !important;
+  color: #ffffff !important;
+}
+
+.windowControlButton.closeButton:hover,
+.title-area-icon.closeButton:hover {
+  background: rgba(214, 69, 69, 0.9) !important;
+  color: #ffffff !important;
+}
+
+.windowControlButton:focus-visible,
+.title-area-icon:focus-visible {
+  outline: 2px solid var(--hx-blue-hi);
+  outline-offset: -2px;
 }
 
 /* ============================================================================
@@ -817,4 +877,904 @@ a:focus-visible {
   .LibraryItemBox:hover {
     transform: none;
   }
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — SURFACE COVERAGE AND MATERIAL REFINEMENT
+   ----------------------------------------------------------------------------
+   Steam ships several opaque charcoal surfaces that are not driven by a single
+   colour variable (verified at runtime: #22242a, #24282f, #3f4047, #171d25,
+   #2a2e33, #434953). Each one is re-materialised here by its real container
+   selector instead of being flooded with one global background colour.
+   ============================================================================ */
+
+/* Main content sheet. `.AppDetailsTransitionGroup` is the opaque #22242a
+   surface behind both Library Home and game details. */
+body.DesktopUI .AppDetailsTransitionGroup,
+body.DesktopUI .AppDetailsOverlayTransitionGroup,
+body.DesktopUI .AppDetailsMain,
+body.DesktopUI .Container.AppDetailsMain {
+  background: transparent !important;
+}
+
+body.DesktopUI .MainPanel {
+  background:
+    linear-gradient(180deg, rgba(11, 18, 33, 0.58) 0%, rgba(6, 10, 19, 0.82) 100%) !important;
+  border-left: 1px solid var(--hx-line);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+body.DesktopUI .LocalContentContainer,
+body.DesktopUI .ContentFrame,
+body.DesktopUI .Wrapper {
+  background: transparent;
+}
+
+/* Library home and shelves sit on the sheet, never on a second grey plate. */
+body.DesktopUI .LibraryHome,
+body.DesktopUI .UpdatesContainer,
+body.DesktopUI .Showcase,
+body.DesktopUI .ShowcaseOuter,
+body.DesktopUI .PageableContainer,
+body.DesktopUI .BoxCarousel,
+body.DesktopUI .Sortable {
+  background-color: transparent !important;
+}
+
+body.DesktopUI .LibraryHome .Panel:not(.LibraryItemBox),
+body.DesktopUI .Showcase .Panel,
+body.DesktopUI .UpdatesContainer .Panel {
+  background-color: transparent;
+}
+
+/* A hand-drawn aurora motif anchors the content sheet without tinting cards. */
+body.DesktopUI .LibraryHome {
+  position: relative;
+  isolation: isolate;
+}
+
+body.DesktopUI .LibraryHome::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: min(620px, 52%);
+  height: 300px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background: url("assets/motifs/aurora-arcs.svg") right top / contain no-repeat;
+}
+
+/* Section headers: a small illuminated rule, not a generic label. */
+body.DesktopUI .UpdatesContainer .Name,
+body.DesktopUI .HeaderPageControls .Name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hx-text) !important;
+  font-family: var(--hx-font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+
+body.DesktopUI .UpdatesContainer .Name::before,
+body.DesktopUI .HeaderPageControls .Name::before {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--hx-blue), var(--hx-blue-hi));
+  box-shadow: 0 0 12px rgba(16, 95, 235, 0.65);
+}
+
+body.DesktopUI .EventSummaryType,
+body.DesktopUI .EventSummaryText,
+body.DesktopUI .EventSummaryContainer,
+body.DesktopUI .EventTimeSpan,
+body.DesktopUI .EventTimeSpan span {
+  color: var(--hx-text-soft) !important;
+}
+
+body.DesktopUI .EventSummaryType {
+  color: var(--hx-blue-hi) !important;
+  font-family: var(--hx-font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The native date chip was bright cyan with white text (2.7:1). */
+body.DesktopUI .EventTimeSpan {
+  background: linear-gradient(180deg, var(--hx-blue-hi), var(--hx-blue)) !important;
+  border-radius: var(--hx-radius-pill);
+  box-shadow: 0 6px 16px -8px rgba(16, 95, 235, 0.9);
+}
+
+/* Primary navigation: the selected item is a filled Fluent pill. Steam's own
+   rule out-specifies the old declaration, so this one is explicit. */
+body.DesktopUI .SuperNav .MenuButton,
+body.DesktopUI .SuperNavMenu .MenuButton {
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-pill) !important;
+  padding-inline: 18px;
+  transition:
+    background var(--hx-fast) var(--hx-ease),
+    color var(--hx-fast) var(--hx-ease),
+    box-shadow var(--hx-fast) var(--hx-ease);
+}
+
+body.DesktopUI .SuperNavMenu.Selected .MenuButton,
+body.DesktopUI .SuperNavMenu .MenuButton.Selected,
+body.DesktopUI .MenuWrapper.Selected .MenuButton,
+body.DesktopUI .SuperNav .MenuButton[aria-selected="true"],
+body.DesktopUI .SuperNavMenu._1gqEjB5QsKT_NftD1dEsdZ.Selected .MenuButton {
+  color: #ffffff !important;
+  background:
+    linear-gradient(180deg, rgba(61, 124, 255, 0.96), rgba(16, 95, 235, 0.96)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 22px -10px rgba(16, 95, 235, 0.9) !important;
+}
+
+body.DesktopUI .SuperNavMenu.Selected .MenuButton::after,
+body.DesktopUI .MenuWrapper.Selected .MenuButton::after {
+  display: none !important;
+}
+
+/* Account and wallet chips in the top bar. */
+body.DesktopUI .AccountMenu,
+body.DesktopUI .AccountMenu > div,
+body.DesktopUI .WalletBalance,
+body.DesktopUI .accountName,
+body.DesktopUI .personaName {
+  color: var(--hx-text-soft) !important;
+}
+
+body.DesktopUI .AccountMenu .WalletBalance {
+  color: var(--hx-text-muted) !important;
+}
+
+/* The bottom utility bar is #171d25 in stock Steam. Rebuild it as a glass dock. */
+body.DesktopUI .BottomBarContainer,
+body.DesktopUI .BottomBar,
+body.DesktopUI .URLBarReplacement {
+  background:
+    linear-gradient(180deg, rgba(12, 19, 35, 0.96), rgba(6, 10, 19, 0.98)) !important;
+  border-top: 1px solid var(--hx-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+body.DesktopUI .AddGameButton,
+body.DesktopUI .DownloadStatus,
+body.DesktopUI .DownloadStatusContent,
+body.DesktopUI .Queue,
+body.DesktopUI .FriendsListButton,
+body.DesktopUI .BottomBar .Button {
+  background: transparent !important;
+  color: var(--hx-text-soft) !important;
+  border-radius: var(--hx-radius-pill);
+  transition:
+    background var(--hx-fast) var(--hx-ease),
+    color var(--hx-fast) var(--hx-ease);
+}
+
+body.DesktopUI .AddGameButton:hover,
+body.DesktopUI .DownloadStatus:hover,
+body.DesktopUI .FriendsListButton:hover,
+body.DesktopUI .BottomBar .Button:hover {
+  background: var(--hx-sheen) !important;
+  color: var(--hx-text) !important;
+}
+
+/* URL bar text was rgb(103,112,123) on #070c17 (3.9:1). */
+body.DesktopUI .URLBar,
+body.DesktopUI .URLBarReplacement,
+body.DesktopUI .URLBar *,
+body.DesktopUI .URLBarReplacement * {
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .URLBar .URL,
+body.DesktopUI .URLBarReplacement .URL {
+  color: var(--hx-text-soft) !important;
+}
+
+/* Client update / alert banner: blue surface, readable white, clear action. */
+body.DesktopUI .Alert,
+body.DesktopUI .ActionAlert,
+body.DesktopUI .Alert .Content {
+  background:
+    linear-gradient(100deg, #0c47b4, #105feb 58%, #2f78ff) !important;
+  color: #ffffff !important;
+}
+
+body.DesktopUI .Alert .PrimaryMessage,
+body.DesktopUI .Alert .SecondaryMessage,
+body.DesktopUI .Alert .PatchNotesLink,
+body.DesktopUI .ActionAlert .PrimaryMessage,
+body.DesktopUI .ActionAlert .SecondaryMessage {
+  color: #ffffff !important;
+}
+
+body.DesktopUI .Alert .SecondaryMessage,
+body.DesktopUI .ActionAlert .SecondaryMessage {
+  color: rgba(247, 249, 255, 0.82) !important;
+}
+
+body.DesktopUI .Alert .PatchNotesLink {
+  text-decoration: underline;
+}
+
+/* ----------------------------------------------------------------------------
+   ADVANCED SEARCH / FILTER PANE — stock #3f4047 plate and #52535b fields.
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .AdvancedSearchContainer,
+body.DesktopUI .AdvancedSearchPaneContainer {
+  background: transparent !important;
+}
+
+body.DesktopUI .AdvancedSearchPane {
+  background:
+    linear-gradient(180deg, rgba(20, 31, 53, 0.98), rgba(9, 15, 28, 0.99)) !important;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: var(--hx-radius);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .AdvancedSearchPane .DialogHeader {
+  color: var(--hx-text);
+  font-family: var(--hx-font-display);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body.DesktopUI .AdvancedSearchPane .Filters,
+body.DesktopUI .AdvancedSearchPane .FilterArea,
+body.DesktopUI .AdvancedSearchPane .FilterBucket {
+  background: transparent !important;
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .AdvancedSearchPane .DialogDropDown,
+body.DesktopUI .AdvancedSearchPane button.DialogDropDown,
+body.DesktopUI .AdvancedSearchPane .DialogInput,
+body.DesktopUI .AdvancedSearchPane .DialogInput_Wrapper {
+  background: var(--hx-field) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI button.DialogDropDown,
+body.DesktopUI .DialogDropDown {
+  background: var(--hx-field) !important;
+  border: 1px solid var(--hx-line) !important;
+  color: var(--hx-text) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+body.DesktopUI .DialogDropDown_CurrentDisplay,
+body.DesktopUI .DialogDropDown_Arrow {
+  color: var(--hx-text-soft) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   LIBRARY RAIL — quieter structure, stronger selected state.
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .LeftListSizableContainer .HomeBox,
+body.DesktopUI .LeftListSizableContainer .Bar,
+body.DesktopUI .GameListHomeAndSearch .HomeBox,
+body.DesktopUI .GameListHomeAndSearch .Bar {
+  border-radius: var(--hx-radius-sm);
+  margin-block: 1px;
+  transition:
+    background var(--hx-fast) var(--hx-ease),
+    box-shadow var(--hx-fast) var(--hx-ease);
+}
+
+body.DesktopUI .GameListHomeAndSearch .HomeBox.Selected,
+body.DesktopUI .GameListHomeAndSearch .Bar.Selected,
+body.DesktopUI .LeftListSizableContainer .HomeBox.Selected,
+body.DesktopUI .GameListEntryContainer.Selected {
+  background:
+    linear-gradient(90deg, rgba(16, 95, 235, 0.26), rgba(16, 95, 235, 0.04) 72%, transparent) !important;
+  box-shadow:
+    inset 3px 0 0 var(--hx-blue-hi),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .GameListEntryContainer.Selected .Label,
+body.DesktopUI .GameListEntryContainer.Selected .Name {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .GameListEntryContainer .Label,
+body.DesktopUI .GameListEntryContainer .Name {
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .LeftListSizableContainer .SearchInput,
+body.DesktopUI .LeftListSizableContainer .DialogInput_Wrapper,
+body.DesktopUI .GameListHomeAndSearch .SearchInput,
+body.DesktopUI .GameListHomeAndSearch input {
+  background: var(--hx-field) !important;
+  border: 1px solid var(--hx-line) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+body.DesktopUI .LeftListSizableContainer input::placeholder,
+body.DesktopUI .GameListHomeAndSearch input::placeholder,
+body.DesktopUI .DialogInput::placeholder,
+body.DesktopUI .DialogTextInputBase::placeholder {
+  color: var(--hx-text-dim) !important;
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------------------
+   GAME DETAILS — every content plate uses the same glass family.
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .AppDetailsSection,
+body.DesktopUI .AppDetailsSection .Section,
+body.DesktopUI .AppDetailsAchievements,
+body.DesktopUI .AppDetailsActivity,
+body.DesktopUI .AppDetailsWorkshop,
+body.DesktopUI .AppDetailsDLC {
+  background:
+    linear-gradient(180deg, rgba(22, 34, 58, 0.62), rgba(10, 17, 31, 0.72)) !important;
+  border: 1px solid var(--hx-line) !important;
+  border-radius: var(--hx-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 16px 38px -28px rgba(0, 0, 0, 0.9);
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .AppDetailsSection .SectionHeader,
+body.DesktopUI .AppDetailsSection .SectionTitle,
+body.DesktopUI .AppDetailsSection h2,
+body.DesktopUI .AppDetailsAchievements h2,
+body.DesktopUI .AppDetailsActivity h2 {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .AppDetailsMain,
+body.DesktopUI .AppDetailsMain p,
+body.DesktopUI .AppDetailsMain .Description,
+body.DesktopUI .AppDetailsMain .AppDetailsDescription {
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .AppDetailsMain a,
+body.DesktopUI .AppDetailsMain .Link,
+body.DesktopUI .AppDetailsMain .ExternalLink {
+  color: var(--hx-link) !important;
+}
+
+body.DesktopUI .AppDetailsMain a:hover,
+body.DesktopUI .AppDetailsMain .Link:hover {
+  color: #ffffff !important;
+}
+
+/* Activity feed and review composition fields. */
+body.DesktopUI .ActivityFeedContainer,
+body.DesktopUI .ActivityFeedContainer .Panel,
+body.DesktopUI .UserReviews,
+body.DesktopUI .Review {
+  background: transparent;
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .ActivityFeedContainer textarea,
+body.DesktopUI .ActivityFeedContainer input,
+body.DesktopUI .UserReviews textarea,
+body.DesktopUI .UserReviews input {
+  background: var(--hx-field) !important;
+  border: 1px solid var(--hx-line) !important;
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ----------------------------------------------------------------------------
+   DOWNLOADS & QUEUE
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .DownloadsPage,
+body.DesktopUI .DownloadsContainer,
+body.DesktopUI .DownloadItem,
+body.DesktopUI .DownloadQueue,
+body.DesktopUI .DownloadQueueItem,
+body.DesktopUI .Queue,
+body.DesktopUI .DownloadsPage .Panel {
+  background: transparent !important;
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .DownloadItem,
+body.DesktopUI .DownloadQueueItem {
+  border: 1px solid var(--hx-line);
+  border-radius: var(--hx-radius-sm);
+  background: rgba(17, 27, 47, 0.46) !important;
+}
+
+body.DesktopUI .DownloadItem:hover,
+body.DesktopUI .DownloadQueueItem:hover {
+  border-color: var(--hx-blue-line);
+  background: rgba(22, 35, 60, 0.62) !important;
+}
+
+body.DesktopUI .DownloadProgressBar,
+body.DesktopUI .DownloadProgressBar_ProgressBar,
+body.DesktopUI .DownloadProgressBar_Value {
+  background: linear-gradient(90deg, var(--hx-blue), var(--hx-blue-hi)) !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+body.DesktopUI .DownloadProgressBarContainer,
+body.DesktopUI .DownloadProgressBar_ProgressBarContainer {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: var(--hx-radius-pill);
+}
+
+/* ----------------------------------------------------------------------------
+   MENUS, DROPDOWNS, TOOLTIPS
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .ContextMenuPopupBody,
+body.DesktopUI .PopupMenuBody,
+body.DesktopUI .PopupMenu,
+body.DesktopUI .DesktopPopup,
+body.DesktopUI .BasicUIContextMenu,
+body.DesktopUI .contextMenu,
+body.DesktopUI .menu,
+body.DesktopUI .MenuPopupBody {
+  background:
+    linear-gradient(180deg, rgba(16, 25, 44, 0.99), rgba(8, 13, 25, 0.99)) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  border-radius: var(--hx-radius-sm);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--hx-text);
+}
+
+body.DesktopUI .contextMenuItem,
+body.DesktopUI .contextMenuGameItem,
+body.DesktopUI .PopupMenuItem,
+body.DesktopUI .menuItem,
+body.DesktopUI .MenuItem {
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text-soft) !important;
+}
+
+body.DesktopUI .contextMenuItem:hover,
+body.DesktopUI .contextMenuGameItem:hover,
+body.DesktopUI .PopupMenuItem:hover,
+body.DesktopUI .menuItem:hover,
+body.DesktopUI .MenuItem:hover {
+  background: var(--hx-blue-wash) !important;
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .menuItem.disabled,
+body.DesktopUI .MenuItem.disabled,
+body.DesktopUI .contextMenuItem.disabled {
+  color: var(--hx-text-dim) !important;
+}
+
+body.DesktopUI .tool-tip,
+body.DesktopUI .ToolTip,
+body.DesktopUI .tooltip,
+body.DesktopUI .Tooltip,
+body.DesktopUI .tooltipContent,
+body.DesktopUI .TooltipContent {
+  background: rgba(9, 15, 27, 0.98) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* ----------------------------------------------------------------------------
+   MODALS, SETTINGS, NOTIFICATIONS
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .ModalPosition_Content,
+body.DesktopUI .DialogContent,
+body.DesktopUI .FullModalOverlay .DialogContent,
+body.DesktopUI .ModalDialogPopup .DialogContent {
+  background:
+    linear-gradient(180deg, rgba(21, 33, 56, 0.99), rgba(8, 13, 25, 0.99)) !important;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: var(--hx-radius-lg);
+  color: var(--hx-text);
+  box-shadow:
+    0 40px 110px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.DesktopUI .DialogControlsSection,
+body.DesktopUI .DialogControlsSectionHeader,
+body.DesktopUI .DialogLabel,
+body.DesktopUI .DialogLabelStrong,
+body.DesktopUI .DialogSubHeader,
+body.DesktopUI .DialogBodyText,
+body.DesktopUI .DialogLabelExplainer {
+  color: var(--hx-text);
+}
+
+body.DesktopUI .DialogLabelExplainer,
+body.DesktopUI .DialogBodyText {
+  color: var(--hx-text-muted);
+}
+
+body.DesktopUI .notificationToast,
+body.DesktopUI .NotificationToast,
+body.DesktopUI .toastContent {
+  background:
+    linear-gradient(180deg, rgba(21, 33, 56, 0.98), rgba(8, 13, 25, 0.99)) !important;
+  border: 1px solid var(--hx-line-strong);
+  border-radius: var(--hx-radius-sm);
+  color: var(--hx-text);
+}
+
+body.DesktopUI .notificationGeneralHeader,
+body.DesktopUI .notificationsChannelHeader {
+  color: var(--hx-text) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   TEXT SAFETY NET — only for Steam's known low-contrast utility classes.
+   ---------------------------------------------------------------------------- */
+
+body.DesktopUI .LibraryHome,
+body.DesktopUI .AppDetailsMain {
+  color: var(--hx-text-soft);
+}
+
+body.DesktopUI .LibraryHome .SectionHeader,
+body.DesktopUI .LibraryHome h2,
+body.DesktopUI .LibraryHome .Label,
+body.DesktopUI .LibraryHome .Name,
+body.DesktopUI .LibraryHome .Title {
+  color: var(--hx-text);
+}
+
+body.DesktopUI .LibraryHome .Subtitle,
+body.DesktopUI .LibraryHome .SubText,
+body.DesktopUI .LibraryHome .Description,
+body.DesktopUI .LibraryHome .Meta,
+body.DesktopUI .LibraryHome .Date {
+  color: var(--hx-text-muted);
+}
+
+body.DesktopUI .LibraryHome .Count,
+body.DesktopUI .LibraryHome .ItemCount,
+body.DesktopUI .LibraryHome .SortBy,
+body.DesktopUI .LibraryHome .LabelMuted {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Steam's selected dropdown row is sometimes white-on-white. */
+body.DesktopUI .DialogDropDown_CurrentDisplay,
+body.DesktopUI .DialogDropDown_Arrow,
+body.DesktopUI .DialogDropDown_Label {
+  color: var(--hx-text) !important;
+}
+
+/* Preserve semantic colour language for warnings and errors. */
+body.DesktopUI .DialogButton.Destructive:hover,
+body.DesktopUI .Destructive:hover {
+  background: rgba(240, 122, 122, 0.22) !important;
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — ROUND 2: RESIDUAL STOCK PLATES
+   Found in the first runtime pass after the main overhaul:
+     #25272d  `.CollectionBar .Bar` (rail collections button)
+     #52535b  `.AdvancedSearchPane .Buttons button`
+     rgba(33,33,36,.6) `.SearchBar .MenuHeader`
+     rgba(21,22,25,0)  `.PartnerEventRowCapsule_Container`
+     #4c4d50  `.CollectionIcon` plate
+   ============================================================================ */
+
+/* Rail rows: no charcoal plate on unselected items. */
+body.DesktopUI .LeftListSizableContainer .Bar,
+body.DesktopUI .GameListHomeAndSearch .Bar,
+body.DesktopUI .CollectionBar .Bar,
+body.DesktopUI .LeftListSizableContainer .HomeBox,
+body.DesktopUI .GameListHomeAndSearch .HomeBox,
+body.DesktopUI .CollectionBar a.Bar {
+  background: transparent !important;
+}
+
+body.DesktopUI .CollectionBar .Bar:hover,
+body.DesktopUI .CollectionBar .Bar.Selected,
+body.DesktopUI .CollectionBar a.Bar:hover,
+body.DesktopUI .CollectionBar a.Bar.Selected {
+  background:
+    linear-gradient(90deg, rgba(16, 95, 235, 0.26), rgba(16, 95, 235, 0.04) 72%, transparent) !important;
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .CollectionIcon,
+body.DesktopUI .CollectionIcon > div {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+}
+
+/* Advanced search action row. */
+body.DesktopUI .AdvancedSearchPane .DialogButton,
+body.DesktopUI .AdvancedSearchPane button.DialogButton,
+body.DesktopUI .AdvancedSearchPane .Buttons button,
+body.DesktopUI .AdvancedSearchPane .Buttons > div {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  color: var(--hx-text) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+body.DesktopUI .AdvancedSearchPane .DialogButton.Primary,
+body.DesktopUI .AdvancedSearchPane .Buttons .DialogButton.Primary {
+  background: linear-gradient(180deg, var(--hx-blue-hi), var(--hx-blue)) !important;
+  border-color: var(--hx-blue) !important;
+  color: #ffffff !important;
+}
+
+/* Rail search header. */
+body.DesktopUI .SearchBar .MenuHeader,
+body.DesktopUI .SearchBar .MenuHeader > span {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .SearchBar .ViewName {
+  color: var(--hx-text-soft) !important;
+}
+
+/* "What's New" partner event rows. */
+body.DesktopUI .PartnerEventRowCapsule,
+body.DesktopUI .PartnerEventRowCapsule_Container,
+body.DesktopUI .PartnerEventRowCapsule_MainImageContainer {
+  background: rgba(18, 28, 48, 0.55) !important;
+  border-radius: var(--hx-radius-sm);
+}
+
+body.DesktopUI .PartnerEventRowCapsule:hover,
+body.DesktopUI .PartnerEventRowCapsule_Container:hover {
+  background: rgba(24, 38, 64, 0.75) !important;
+}
+
+body.DesktopUI .GameIconAndName .Container,
+body.DesktopUI .GameIconAndName img {
+  background-color: transparent !important;
+}
+
+/* Nav timer chip in the collection header. */
+body.DesktopUI .NavTimer {
+  background: var(--hx-field) !important;
+  border: 1px solid var(--hx-line);
+  border-radius: var(--hx-radius-pill);
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .NavTimer .Message {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Window controls were stock grey plates. */
+body.DesktopUI .TitleBarControls .Button {
+  background: transparent !important;
+  color: var(--hx-text-muted) !important;
+  border-radius: var(--hx-radius-xs);
+}
+
+body.DesktopUI .TitleBarControls .Button:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: var(--hx-text) !important;
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — ROUND 3: GAME DETAILS GLASS BODY
+   `.Body.ScrollContainer.Glassy` keeps Steam's opaque #24282f even when the
+   transition group is transparent, which re-greys the whole details page.
+   Muted detail labels (rgb(128,132,134) / rgb(136,136,136)) sat at 4.1–4.3:1.
+   ============================================================================ */
+
+body.DesktopUI .AppDetailsTransitionGroup .Glassy,
+body.DesktopUI .AppDetailsTransitionGroup .ScrollContainer,
+body.DesktopUI .AppDetailsTransitionGroup .Body {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+body.DesktopUI .AppDetailsMain .GameDescription,
+body.DesktopUI .AppDetailsMain .GameDescription p,
+body.DesktopUI .AppDetailsMain .GameDescription div,
+body.DesktopUI .AppDetailsMain .Label,
+body.DesktopUI .AppDetailsMain .ShowMore,
+body.DesktopUI .AppDetailsMain .TextButton,
+body.DesktopUI .AppDetailsMain .UnlockedLabelPercent,
+body.DesktopUI .AppDetailsMain .BadgeLevel,
+body.DesktopUI .AppDetailsMain .CardsLeft {
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .AppDetailsMain .ShowMore:hover,
+body.DesktopUI .AppDetailsMain .TextButton:hover {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .AppDetailsMain .Label + div,
+body.DesktopUI .AppDetailsMain .Label ~ span {
+  color: var(--hx-text-soft) !important;
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — ROUND 5: STOCK GRADIENT SHELL
+   Library Home and the game details shell still paint Steam's blue-grey
+   gradients (`#2d333c → #23272d → #171d25`) on `.AppDetailsMain > .Container`
+   and `.UpdatesContainer`. They are background-images, so the colour pass
+   alone never cleared them and the whole content pane stayed stock navy.
+   ============================================================================ */
+
+body.DesktopUI .AppDetailsMain > .Container,
+body.DesktopUI .AppDetailsMain .Body,
+body.DesktopUI .AppDetailsMain .ScrollContainer,
+body.DesktopUI .UpdatesContainer,
+body.DesktopUI .UpdatesContainer .Pane,
+body.DesktopUI .UpdatesContainer .PageableContainer {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Restore a single deliberate ground for the content pane instead. */
+body.DesktopUI .AppDetailsMain {
+  background-image:
+    radial-gradient(1100px 520px at 78% -18%, var(--hx-blue-wash), transparent 70%),
+    linear-gradient(180deg, rgba(10, 18, 34, 0.55), rgba(5, 8, 15, 0) 60%) !important;
+  background-repeat: no-repeat !important;
+}
+
+/* ============================================================================
+   HARMONY+ 2.0 — ROUND 4: DOWNLOADS
+   The downloads view is a self-contained page with its own semantic classes
+   (.DownloadsPage, .SectionItem, .DownloadGraph). It inherits the shell but
+   gains no material, so it read as a flat blue sheet. Queue controls were also
+   still Steam's #3d4450 plate because `.Button.DialogButton.Secondary`
+   outranks the plain `.DialogButton` rule.
+   ============================================================================ */
+
+/* Secondary dialog buttons: register the plate at shell specificity. */
+body.DesktopUI .DialogButton.Secondary,
+body.DesktopUI button.DialogButton.Secondary,
+body.DesktopUI .Button.DialogButton {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .DialogButton.Secondary:hover,
+body.DesktopUI button.DialogButton.Secondary:hover,
+body.DesktopUI .Button.DialogButton:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--hx-blue-line) !important;
+  color: var(--hx-text) !important;
+}
+
+/* Page wash: the same aurora as the library, anchored to the top-right. */
+body.DesktopUI .DownloadsPage {
+  background-image:
+    url("assets/motifs/aurora-arcs.svg"),
+    radial-gradient(900px 420px at 88% -14%, var(--hx-blue-wash), transparent 68%) !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: right -80px top -120px, center !important;
+  background-size: min(1200px, 84%) auto, auto !important;
+}
+
+/* Graph + stats block reads as one instrument panel. */
+body.DesktopUI .DownloadsPage .TopSection {
+  background:
+    linear-gradient(180deg, var(--hx-surface), var(--hx-surface-sunken)) !important;
+  border: 1px solid var(--hx-line);
+  border-radius: var(--hx-radius);
+  box-shadow:
+    inset 0 1px 0 var(--hx-sheen),
+    0 18px 44px -26px rgba(0, 0, 0, 0.9);
+}
+
+body.DesktopUI .DownloadsPage .DownloadGraph,
+body.DesktopUI .DownloadsPage .GraphAndStats {
+  background: transparent !important;
+}
+
+body.DesktopUI .DownloadsPage .LegendText,
+body.DesktopUI .DownloadsPage .Stat,
+body.DesktopUI .DownloadsPage .ProgressDetails,
+body.DesktopUI .DownloadsPage .DetailsAndType {
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .DownloadsPage .SingleStat .Value,
+body.DesktopUI .DownloadsPage .SingleStatText {
+  color: var(--hx-text) !important;
+}
+
+/* Queue rows: hairline plates rather than an undifferentiated list. */
+body.DesktopUI .DownloadsPage .SectionItem,
+body.DesktopUI .DownloadsPage .SectionItemWrapper {
+  background: transparent !important;
+}
+
+body.DesktopUI .DownloadsPage .SectionItemContent {
+  background: var(--hx-surface);
+  border: 1px solid var(--hx-line);
+  border-radius: var(--hx-radius-sm);
+  box-shadow: inset 0 1px 0 var(--hx-sheen);
+}
+
+body.DesktopUI .DownloadsPage .SectionItem:hover .SectionItemContent {
+  border-color: var(--hx-blue-line);
+  background: var(--hx-surface-raised);
+}
+
+body.DesktopUI .DownloadsPage .DownloadItemName,
+body.DesktopUI .DownloadsPage .SectionItemStatus {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .DownloadsPage .SectionTitle,
+body.DesktopUI .DownloadsPage .TitleAndCount,
+body.DesktopUI .DownloadsPage .Queue,
+body.DesktopUI .DownloadsPage .AutoUpdate {
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .DownloadsPage .AutoUpdateHours {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Empty state: a dashed bay instead of a void. */
+body.DesktopUI .DownloadsPage .EmptyQueue,
+body.DesktopUI .DownloadsPage .EmptyTransfers {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px dashed var(--hx-line-strong);
+  border-radius: var(--hx-radius);
+  color: var(--hx-text-muted) !important;
+}
+
+body.DesktopUI .DownloadsPage .EmptyQueue .Message,
+body.DesktopUI .DownloadsPage .EmptyTransfers .Message {
+  color: var(--hx-text-muted) !important;
+}
+
+/* Queue actions. */
+body.DesktopUI .DownloadsPage .RemoveAllButton,
+body.DesktopUI .DownloadsPage .ReloadButton,
+body.DesktopUI .DownloadsPage .SettingsButton,
+body.DesktopUI .DownloadsPage .RemoveFromQueue {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--hx-line-strong) !important;
+  border-radius: var(--hx-radius-xs);
+  color: var(--hx-text) !important;
+}
+
+body.DesktopUI .DownloadsPage .RemoveAllButton:hover,
+body.DesktopUI .DownloadsPage .ReloadButton:hover,
+body.DesktopUI .DownloadsPage .SettingsButton:hover,
+body.DesktopUI .DownloadsPage .RemoveFromQueue:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--hx-blue-line) !important;
 }
